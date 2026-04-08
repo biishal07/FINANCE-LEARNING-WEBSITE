@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finance Mastery — Bishal Trades</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,700;0,900;1,400;1,900&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --bg:#07070e;--bg2:#0e0e1c;--bg3:#14142a;--bg4:#1a1a30;
+  --text:#f0ede8;--muted:#6e6a85;--border:rgba(240,237,232,.08);--border2:rgba(240,237,232,.14);
+  --y:#ffe144;--o:#ff6b35;--t:#00f5d4;--p:#b14aed;--pk:#ff3d78;--g:#7fff6e;--gold:#f5c842;
+  --p1:#ffe144;--p2:#00f5d4;--p3:#ff6b35;--p4:#b14aed;--p5:#ff3d78;--p6:#f5c842;
+  --sidebar-w:220px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:var(--muted) var(--bg2)}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden;line-height:1.65}
+::selection{background:var(--y);color:#000}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--muted);border-radius:3px}
+
+/* ── PARTICLES ── */
+#particles{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.3}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");pointer-events:none;z-index:1;opacity:.6}
+
+/* ── SIDEBAR TOGGLE ── */
+#sidebar-toggle{position:fixed;top:18px;left:18px;z-index:300;width:36px;height:36px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;transition:all .25s;padding:8px}
+#sidebar-toggle:hover{background:var(--bg4);border-color:rgba(255,225,68,.3)}
+#sidebar-toggle span{display:block;width:18px;height:1.5px;background:var(--text);border-radius:2px;transition:all .3s}
+#sidebar-toggle.open span:nth-child(1){transform:rotate(45deg) translate(4px,4px)}
+#sidebar-toggle.open span:nth-child(2){opacity:0;transform:scaleX(0)}
+#sidebar-toggle.open span:nth-child(3){transform:rotate(-45deg) translate(4px,-4px)}
+
+/* ── SIDEBAR ── */
+#sidebar{position:fixed;left:0;top:0;height:100vh;width:var(--sidebar-w);z-index:200;padding:20px 16px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--border);background:rgba(7,7,14,.92);backdrop-filter:blur(16px);transform:translateX(0);transition:transform .3s cubic-bezier(.4,0,.2,1);overflow-y:auto;overflow-x:hidden}
+#sidebar.collapsed{transform:translateX(calc(-1 * var(--sidebar-w)))}
+#sidebar::-webkit-scrollbar{width:3px}
+.nav-brand{font-family:'Fraunces',serif;font-size:14px;font-weight:900;color:var(--y);letter-spacing:-0.02em;margin-bottom:16px;padding:52px 6px 14px;border-bottom:1px solid var(--border);line-height:1.2}
+.nav-brand em{font-style:italic;color:var(--text);font-size:12px;display:block;font-weight:400;margin-top:2px;font-family:'DM Sans',sans-serif;color:var(--muted)}
+.nav-phase-label{font-size:9px;font-family:'Space Mono',monospace;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;margin:10px 0 3px 4px}
+.nav-link{display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:5px;font-size:11.5px;color:var(--muted);background:none;border:none;width:100%;text-align:left;cursor:pointer;transition:all .18s;line-height:1.3}
+.nav-link:hover{color:var(--text);background:rgba(255,255,255,.04)}
+.nav-link.active{background:rgba(255,225,68,.07);color:var(--y)}
+.nav-link .ndot{width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0;transition:all .2s}
+.nav-link.active .ndot{background:var(--y);box-shadow:0 0 6px var(--y)}
+.nav-progress-wrap{margin-top:auto;padding-top:12px;border-top:1px solid var(--border)}
+.np-label{font-size:9px;font-family:'Space Mono',monospace;color:var(--muted);margin-bottom:5px;letter-spacing:.08em}
+.np-bar{height:3px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden}
+.np-fill{height:100%;background:linear-gradient(90deg,var(--y),var(--o));width:0%;transition:width .3s;border-radius:2px}
+
+/* ── MAIN ── */
+main{margin-left:var(--sidebar-w);position:relative;z-index:2;transition:margin-left .3s cubic-bezier(.4,0,.2,1)}
+main.sidebar-collapsed{margin-left:0}
+
+/* ── HERO ── */
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:80px 80px 60px;position:relative;overflow:hidden}
+.hero-inner{max-width:820px;position:relative;z-index:2}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--y);border:1px solid rgba(255,225,68,.25);padding:5px 12px;border-radius:20px;margin-bottom:28px}
+.htag-dot{width:5px;height:5px;border-radius:50%;background:var(--y);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hero-title{font-family:'Fraunces',serif;font-size:clamp(48px,7vw,96px);font-weight:900;line-height:.9;letter-spacing:-0.04em;margin-bottom:24px}
+.hl1{display:block;color:var(--text)}
+.hl2{display:block;font-style:italic;color:var(--y)}
+.hl3{display:block;color:var(--text)}
+.hero-sub{font-size:17px;color:var(--muted);max-width:540px;line-height:1.75;margin-bottom:40px}
+.hero-sub strong{color:var(--text)}
+.hero-stats{display:flex;gap:36px;margin-bottom:40px;flex-wrap:wrap}
+.hstat-n{font-family:'Fraunces',serif;font-size:38px;font-weight:900;display:block;line-height:1}
+.hstat-l{font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;letter-spacing:.07em}
+.hero-cta{display:inline-flex;align-items:center;gap:10px;background:var(--y);color:#000;font-weight:700;padding:14px 28px;border-radius:6px;font-size:14px;cursor:pointer;border:none;transition:all .2s;text-decoration:none;font-family:'DM Sans',sans-serif}
+.hero-cta:hover{background:var(--o);transform:translateY(-2px)}
+/* hero doodles */
+.hd{position:absolute;pointer-events:none;animation:flt 7s ease-in-out infinite}
+@keyframes flt{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-20px) rotate(5deg)}}
+@keyframes spn{to{transform:rotate(360deg)}}
+@keyframes plse{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}}
+
+/* ── PHASE SECTIONS ── */
+.phase-section{padding:90px 80px;position:relative;overflow:hidden;border-top:1px solid var(--border)}
+.phase-hdr{margin-bottom:56px;position:relative}
+.phase-eye{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;margin-bottom:12px;opacity:.7}
+.phase-num-bg{font-family:'Fraunces',serif;font-size:130px;font-weight:900;position:absolute;right:0;top:-50px;opacity:.035;line-height:1;pointer-events:none;font-style:italic}
+.phase-title{font-family:'Fraunces',serif;font-size:clamp(34px,5vw,58px);font-weight:900;letter-spacing:-0.03em;line-height:1.05;margin-bottom:14px}
+.phase-subtitle{font-size:15px;color:var(--muted);max-width:580px;line-height:1.75}
+.phase-div{height:2px;width:50px;margin-bottom:20px;border-radius:2px}
+
+/* ── LESSON GRID ── */
+.lg{display:grid;gap:18px}
+.lg-2{grid-template-columns:repeat(2,1fr)}
+.lg-3{grid-template-columns:repeat(3,1fr)}
+.lg-4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1100px){.lg-3,.lg-4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.lg-2,.lg-3,.lg-4{grid-template-columns:1fr}}
+
+/* ── LESSON CARD ── */
+.lcard{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:26px;position:relative;overflow:hidden;cursor:pointer;transition:transform .28s,border-color .28s,box-shadow .28s}
+.lcard:hover{transform:translateY(-5px)}
+.lcard .glow{position:absolute;width:180px;height:180px;border-radius:50%;filter:blur(70px);opacity:0;transition:opacity .4s;pointer-events:none;top:-40px;right:-40px}
+.lcard:hover .glow{opacity:.14}
+.lnum{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.lnum::after{content:'';flex:1;height:1px;background:currentColor;opacity:.2}
+.ltitle{font-family:'Fraunces',serif;font-size:21px;font-weight:700;line-height:1.2;letter-spacing:-0.02em;margin-bottom:12px}
+.lconcepts{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.citem{display:flex;align-items:flex-start;gap:9px;font-size:12.5px;color:var(--muted);line-height:1.55}
+.cdot{width:4px;height:4px;border-radius:50%;margin-top:7px;flex-shrink:0}
+.lformula{font-family:'Space Mono',monospace;font-size:11.5px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:6px;padding:10px 12px;margin-top:14px;line-height:1.65;word-break:break-word}
+.lformula-label{font-size:8px;letter-spacing:.1em;text-transform:uppercase;opacity:.45;display:block;margin-bottom:4px}
+.ltag{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-family:'Space Mono',monospace;letter-spacing:.07em;padding:3px 8px;border-radius:3px;margin-top:12px;font-weight:700;text-transform:uppercase}
+.click-hint{position:absolute;bottom:14px;right:14px;font-size:10px;font-family:'Space Mono',monospace;opacity:.3;display:flex;align-items:center;gap:4px}
+.click-hint::before{content:'';width:5px;height:5px;border:1px solid currentColor;border-radius:50%;display:inline-block}
+
+/* ── PHASE COLOR THEMES ── */
+.ph1 .phase-eye,.ph1 .lnum{color:var(--p1)} .ph1 .phase-div,.ph1 .cdot{background:var(--p1)} .ph1 .ltag{background:rgba(255,225,68,.09);color:var(--p1)} .ph1 .lcard:hover{border-color:rgba(255,225,68,.22);box-shadow:0 8px 40px rgba(255,225,68,.06)} .ph1 .glow{background:var(--p1)}
+.ph2 .phase-eye,.ph2 .lnum{color:var(--p2)} .ph2 .phase-div,.ph2 .cdot{background:var(--p2)} .ph2 .ltag{background:rgba(0,245,212,.09);color:var(--p2)} .ph2 .lcard:hover{border-color:rgba(0,245,212,.22);box-shadow:0 8px 40px rgba(0,245,212,.06)} .ph2 .glow{background:var(--p2)}
+.ph3 .phase-eye,.ph3 .lnum{color:var(--p3)} .ph3 .phase-div,.ph3 .cdot{background:var(--p3)} .ph3 .ltag{background:rgba(255,107,53,.09);color:var(--p3)} .ph3 .lcard:hover{border-color:rgba(255,107,53,.22);box-shadow:0 8px 40px rgba(255,107,53,.06)} .ph3 .glow{background:var(--p3)}
+.ph4 .phase-eye,.ph4 .lnum{color:var(--p4)} .ph4 .phase-div,.ph4 .cdot{background:var(--p4)} .ph4 .ltag{background:rgba(177,74,237,.09);color:var(--p4)} .ph4 .lcard:hover{border-color:rgba(177,74,237,.22);box-shadow:0 8px 40px rgba(177,74,237,.06)} .ph4 .glow{background:var(--p4)}
+.ph5 .phase-eye,.ph5 .lnum{color:var(--p5)} .ph5 .phase-div,.ph5 .cdot{background:var(--p5)} .ph5 .ltag{background:rgba(255,61,120,.09);color:var(--p5)} .ph5 .lcard:hover{border-color:rgba(255,61,120,.22);box-shadow:0 8px 40px rgba(255,61,120,.06)} .ph5 .glow{background:var(--p5)}
+.ph6 .phase-eye,.ph6 .lnum{color:var(--p6)} .ph6 .phase-div,.ph6 .cdot{background:var(--p6)} .ph6 .ltag{background:rgba(245,200,66,.09);color:var(--p6)} .ph6 .lcard:hover{border-color:rgba(245,200,66,.22);box-shadow:0 8px 40px rgba(245,200,66,.06)} .ph6 .glow{background:var(--p6)}
+
+/* ── INSIGHT BLOCK ── */
+.insight{border-left:3px solid var(--y);padding:18px 22px;background:rgba(255,225,68,.04);border-radius:0 8px 8px 0;margin:36px 0;font-size:14.5px;line-height:1.75;font-style:italic}
+.insight strong{color:var(--y);font-style:normal}
+
+/* ═══════════════════ MODAL ═══════════════════ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(8px);z-index:500;opacity:0;pointer-events:none;transition:opacity .3s;display:flex;align-items:flex-start;justify-content:center;padding:24px;overflow-y:auto}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:18px;width:100%;max-width:820px;margin:auto;position:relative;transform:translateY(30px) scale(.97);transition:transform .35s cubic-bezier(.4,0,.2,1);overflow:hidden}
+.modal-overlay.open .modal{transform:translateY(0) scale(1)}
+.modal-header{padding:30px 36px 24px;border-bottom:1px solid var(--border);position:relative}
+.modal-phase-tag{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px;opacity:.6}
+.modal-title{font-family:'Fraunces',serif;font-size:30px;font-weight:900;letter-spacing:-0.03em;line-height:1.1;margin-bottom:10px}
+.modal-subtitle{font-size:14px;color:var(--muted);line-height:1.7}
+.modal-close{position:absolute;top:20px;right:20px;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:8px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:var(--muted);transition:all .2s}
+.modal-close:hover{background:rgba(255,61,120,.15);color:var(--pk);border-color:rgba(255,61,120,.3)}
+.modal-body{padding:32px 36px;max-height:75vh;overflow-y:auto}
+.modal-body::-webkit-scrollbar{width:4px}
+.modal-body::-webkit-scrollbar-thumb{background:var(--muted);border-radius:2px}
+.modal-section{margin-bottom:32px}
+.modal-section-title{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.modal-section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.modal-text{font-size:14px;color:rgba(240,237,232,.8);line-height:1.8;margin-bottom:12px}
+.modal-text strong{color:var(--text)}
+.key-points{display:flex;flex-direction:column;gap:10px}
+.kp{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.kp-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+.kp-text{font-size:13.5px;color:rgba(240,237,232,.82);line-height:1.65}
+.kp-text strong{color:var(--text)}
+.formula-box{background:rgba(0,0,0,.3);border:1px solid var(--border2);border-radius:10px;padding:18px 20px;font-family:'Space Mono',monospace;font-size:12.5px;line-height:1.9;margin:12px 0}
+.formula-box .fl{font-size:9px;letter-spacing:.1em;text-transform:uppercase;opacity:.45;display:block;margin-bottom:6px}
+.chart-wrap{background:rgba(0,0,0,.25);border:1px solid var(--border);border-radius:12px;padding:20px;margin:16px 0;position:relative}
+.chart-title{font-size:11px;font-family:'Space Mono',monospace;letter-spacing:.08em;color:var(--muted);margin-bottom:14px;text-transform:uppercase}
+.chart-canvas-wrap{position:relative;height:220px;width:100%}
+.example-card{background:rgba(255,225,68,.04);border:1px solid rgba(255,225,68,.14);border-radius:10px;padding:16px 18px;margin:12px 0}
+.example-card .ex-label{font-size:9px;font-family:'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--y);margin-bottom:6px}
+.example-card .ex-text{font-size:13.5px;color:rgba(240,237,232,.8);line-height:1.7}
+.example-card .ex-text strong{color:var(--text)}
+.practice-task{background:rgba(0,245,212,.04);border:1px solid rgba(0,245,212,.14);border-radius:10px;padding:16px 18px;margin:12px 0}
+.practice-task .pt-label{font-size:9px;font-family:'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--t);margin-bottom:8px}
+.practice-task ol{padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.practice-task ol li{font-size:13.5px;color:rgba(240,237,232,.8);line-height:1.65}
+.terms-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+.term-card{background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
+.term-name{font-size:12px;font-weight:600;color:var(--text);margin-bottom:3px;font-family:'Space Mono',monospace}
+.term-def{font-size:12px;color:var(--muted);line-height:1.55}
+
+/* ═══════════════════ CHATBOT ═══════════════════ */
+#chatbot-btn{position:fixed;bottom:24px;right:24px;z-index:400;width:58px;height:58px;border-radius:16px;background:var(--y);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 32px rgba(255,225,68,.3);transition:all .25s}
+#chatbot-btn:hover{transform:scale(1.08);box-shadow:0 12px 40px rgba(255,225,68,.4)}
+#chatbot-btn svg{transition:transform .3s}
+#chatbot-btn.open svg.chat-icon{display:none}
+#chatbot-btn.open svg.close-icon{display:block}
+#chatbot-btn svg.close-icon{display:none}
+
+#chatbot-panel{position:fixed;bottom:94px;right:24px;z-index:400;width:370px;height:520px;background:var(--bg2);border:1px solid var(--border2);border-radius:20px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.6);transform:scale(.92) translateY(20px);transform-origin:bottom right;opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.4,0,.2,1)}
+#chatbot-panel.open{transform:scale(1) translateY(0);opacity:1;pointer-events:all}
+.cb-header{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.cb-avatar{width:38px;height:38px;border-radius:10px;background:var(--y);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cb-avatar-inner{font-family:'Fraunces',serif;font-weight:900;font-size:14px;color:#000;font-style:italic}
+.cb-header-info{flex:1}
+.cb-name{font-family:'Fraunces',serif;font-size:15px;font-weight:700;color:var(--text)}
+.cb-status{font-size:11px;color:var(--t);display:flex;align-items:center;gap:5px}
+.cb-status-dot{width:5px;height:5px;border-radius:50%;background:var(--t);animation:blink 2s infinite}
+.cb-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.cb-messages::-webkit-scrollbar{width:3px}
+.cb-messages::-webkit-scrollbar-thumb{background:var(--muted);border-radius:2px}
+.cb-msg{display:flex;flex-direction:column;gap:4px}
+.cb-msg.user{align-items:flex-end}
+.cb-msg.ai{align-items:flex-start}
+.cb-bubble{max-width:88%;padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.65}
+.cb-msg.user .cb-bubble{background:var(--y);color:#000;border-radius:14px 14px 4px 14px;font-weight:500}
+.cb-msg.ai .cb-bubble{background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:14px 14px 14px 4px}
+.cb-msg-time{font-size:10px;color:var(--muted);font-family:'Space Mono',monospace}
+.cb-typing{display:flex;gap:5px;align-items:center;padding:12px 16px;background:var(--bg3);border:1px solid var(--border);border-radius:14px 14px 14px 4px;width:fit-content}
+.cb-typing span{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:typing 1.2s ease-in-out infinite}
+.cb-typing span:nth-child(2){animation-delay:.2s}
+.cb-typing span:nth-child(3){animation-delay:.4s}
+@keyframes typing{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+.cb-input-area{padding:12px 14px;border-top:1px solid var(--border);display:flex;gap:8px;flex-shrink:0}
+.cb-input{flex:1;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--text);font-family:'DM Sans',sans-serif;resize:none;outline:none;transition:border-color .2s;line-height:1.4}
+.cb-input::placeholder{color:var(--muted)}
+.cb-input:focus{border-color:rgba(255,225,68,.3)}
+.cb-send{width:38px;height:38px;background:var(--y);border:none;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;align-self:flex-end}
+.cb-send:hover{background:var(--o);transform:scale(1.05)}
+.cb-send:disabled{background:var(--bg4);cursor:not-allowed;opacity:.5}
+.cb-suggestions{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px}
+.cb-sug{font-size:11px;padding:4px 10px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:20px;cursor:pointer;color:var(--muted);transition:all .18s;font-family:'Space Mono',monospace}
+.cb-sug:hover{border-color:rgba(255,225,68,.3);color:var(--y);background:rgba(255,225,68,.05)}
+
+/* ── REVEAL ANIMATION ── */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .65s ease,transform .65s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-d1{transition-delay:.1s}.reveal-d2{transition-delay:.2s}.reveal-d3{transition-delay:.3s}.reveal-d4{transition-delay:.4s}
+
+/* ── FINAL SECTION ── */
+.final-sec{padding:100px 80px;text-align:center;position:relative;overflow:hidden;border-top:1px solid var(--border)}
+.final-title{font-family:'Fraunces',serif;font-size:clamp(44px,7vw,86px);font-weight:900;letter-spacing:-0.04em;line-height:.92;margin-bottom:28px}
+.final-title .acc{color:var(--y);font-style:italic}
+.final-sub{font-size:17px;color:var(--muted);max-width:520px;margin:0 auto 44px;line-height:1.75}
+.roadmap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;max-width:880px;margin:0 auto;text-align:left}
+.road-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px 20px}
+.road-card-time{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+.road-card-items{font-size:13px;color:var(--muted);line-height:1.9}
+
+footer{padding:36px 80px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2;margin-left:var(--sidebar-w);transition:margin-left .3s}
+footer.sidebar-collapsed{margin-left:0}
+.footer-brand{font-family:'Fraunces',serif;font-size:18px;font-weight:900;font-style:italic;color:var(--y)}
+.footer-copy{font-size:11px;color:var(--muted);font-family:'Space Mono',monospace}
+
+@media(max-width:900px){
+  :root{--sidebar-w:0px}
+  #sidebar{transform:translateX(-220px);width:220px}
+  #sidebar.collapsed{transform:translateX(-220px)}
+  #sidebar.mobile-open{transform:translateX(0)}
+  main,footer{margin-left:0!important}
+  .phase-section,.final-sec,.hero{padding-left:28px;padding-right:28px}
+  .lg-2,.lg-3,.lg-4{grid-template-columns:1fr}
+  .modal-body,.modal-header{padding-left:20px;padding-right:20px}
+  .terms-grid{grid-template-columns:1fr}
+  #chatbot-panel{width:calc(100vw - 48px);right:24px}
+}
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<!-- SIDEBAR TOGGLE -->
+<button id="sidebar-toggle" title="Toggle navigation">
+  <span></span><span></span><span></span>
+</button>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="nav-brand">Bishal Trades<em>Finance Mastery · 17 Lessons</em></div>
+
+  <div class="nav-phase-label">Phase 1 · Foundations</div>
+  <button class="nav-link active" data-target="lesson-1"><div class="ndot"></div>What is finance</button>
+  <button class="nav-link" data-target="lesson-2"><div class="ndot"></div>Financial statements</button>
+  <button class="nav-link" data-target="lesson-3"><div class="ndot"></div>Time value of money</button>
+  <button class="nav-link" data-target="lesson-4"><div class="ndot"></div>Valuation (P/E & DCF)</button>
+
+  <div class="nav-phase-label">Phase 2 · Markets</div>
+  <button class="nav-link" data-target="lesson-5"><div class="ndot"></div>Stock markets</button>
+  <button class="nav-link" data-target="lesson-6"><div class="ndot"></div>Forex market</button>
+  <button class="nav-link" data-target="lesson-7"><div class="ndot"></div>Bonds & rates</button>
+
+  <div class="nav-phase-label">Phase 3 · Macro</div>
+  <button class="nav-link" data-target="lesson-8"><div class="ndot"></div>GDP, inflation & jobs</button>
+  <button class="nav-link" data-target="lesson-9"><div class="ndot"></div>Central banks</button>
+
+  <div class="nav-phase-label">Phase 4 · Business</div>
+  <button class="nav-link" data-target="lesson-10"><div class="ndot"></div>Debt vs equity</button>
+  <button class="nav-link" data-target="lesson-11"><div class="ndot"></div>Business models</button>
+
+  <div class="nav-phase-label">Phase 5 · Edge</div>
+  <button class="nav-link" data-target="lesson-12"><div class="ndot"></div>Risk management</button>
+  <button class="nav-link" data-target="lesson-13"><div class="ndot"></div>Probability thinking</button>
+  <button class="nav-link" data-target="lesson-14"><div class="ndot"></div>Algo trading</button>
+
+  <div class="nav-phase-label">Phase 6 · Elite</div>
+  <button class="nav-link" data-target="lesson-15"><div class="ndot"></div>Capital allocation</button>
+  <button class="nav-link" data-target="lesson-16"><div class="ndot"></div>Hedge funds & PE</button>
+  <button class="nav-link" data-target="lesson-17"><div class="ndot"></div>Global money flow</button>
+
+  <div class="nav-progress-wrap">
+    <div class="np-label">Progress</div>
+    <div class="np-bar"><div class="np-fill" id="np-fill"></div></div>
+  </div>
+</nav>
+
+<main id="main-content">
+
+<!-- ══════ HERO ══════ -->
+<section class="hero" id="hero">
+  <svg class="hd" style="top:12%;right:8%;width:88px;opacity:.5;color:var(--y)" viewBox="0 0 88 88" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+    <path d="M44 6L48 32H76L56 48L64 76L44 60L24 76L32 48L12 32H40Z"/>
+    <circle cx="44" cy="44" r="10" stroke-dasharray="3 4" opacity=".5"/>
+  </svg>
+  <svg class="hd" style="top:65%;right:12%;width:56px;opacity:.38;color:var(--t);animation-delay:-3s" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+    <circle cx="28" cy="28" r="22"/><circle cx="28" cy="28" r="12"/><circle cx="28" cy="28" r="4"/>
+  </svg>
+  <svg class="hd" style="top:28%;right:22%;width:46px;opacity:.18;color:var(--p);animation:spn 22s linear infinite" viewBox="0 0 46 46" fill="none" stroke="currentColor" stroke-width="1.2">
+    <path d="M23 4Q42 12 42 23Q42 42 23 42Q4 42 4 23Q4 4 23 4"/>
+    <path d="M23 10Q36 16 36 23Q36 36 23 36Q10 36 10 23Q10 10 23 10"/>
+  </svg>
+  <svg class="hd" style="bottom:22%;left:6%;width:66px;opacity:.28;color:var(--o);animation-delay:-5s" viewBox="0 0 66 66" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+    <path d="M8 58Q18 8 33 20Q48 32 58 8"/>
+    <circle cx="33" cy="33" r="7" stroke-dasharray="2 3" opacity=".5"/>
+    <path d="M6 33Q18 26 33 33Q48 40 60 33"/>
+  </svg>
+  <svg class="hd" style="bottom:30%;right:6%;width:52px;opacity:.18;color:var(--g);animation:plse 3s ease-in-out infinite" viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+    <path d="M26 4V12M26 40V48M4 26H12M40 26H48M9.4 9.4L15 15M37 37L42.6 42.6M9.4 42.6L15 37M37 15L42.6 9.4"/>
+    <circle cx="26" cy="26" r="10"/>
+  </svg>
+
+  <div class="hero-inner">
+    <div class="hero-tag"><div class="htag-dot"></div>Bishal Trades · Finance Mastery</div>
+    <h1 class="hero-title">
+      <span class="hl1 reveal">From Zero</span>
+      <span class="hl2 reveal reveal-d1">to Elite</span>
+      <span class="hl3 reveal reveal-d2">Finance.</span>
+    </h1>
+    <p class="hero-sub reveal reveal-d2">6 Phases. <strong>17 Deep Lessons.</strong> Every concept from financial statements to global money flow — taught like Goldman, explained like you're 12. Click any lesson to go deep.</p>
+    <div class="hero-stats reveal reveal-d3">
+      <div><span class="hstat-n" style="color:var(--y)">17</span><span class="hstat-l">Lessons</span></div>
+      <div><span class="hstat-n" style="color:var(--t)">6</span><span class="hstat-l">Phases</span></div>
+      <div><span class="hstat-n" style="color:var(--o)">∞</span><span class="hstat-l">Edge</span></div>
+    </div>
+    <button class="hero-cta reveal reveal-d4" onclick="document.getElementById('lesson-1').scrollIntoView({behavior:'smooth'})">Start Learning →</button>
+  </div>
+</section>
+
+<!-- ══════════════ PHASE 1 ══════════════ -->
+<section class="phase-section ph1" id="phase-1">
+  <div class="phase-num-bg">1</div>
+  <div class="phase-hdr reveal">
+    <div class="phase-div"></div>
+    <div class="phase-eye">Phase 01 · The Foundation</div>
+    <h2 class="phase-title">Foundations of Finance</h2>
+    <p class="phase-subtitle">Master the bedrock. Money flows, financial statements, time value, and valuation — the language every elite investor speaks fluently.</p>
+  </div>
+  <div class="lg lg-4 reveal reveal-d1">
+    <div class="lcard" id="lesson-1" data-lesson="1">
+      <div class="glow"></div>
+      <div class="lnum">Lesson 01</div>
+      <div class="ltitle">What is Finance & How Money Flows</div>
+      <div class="lconcepts">
+        <div class="citem"><div class="cdot"></div>Finance = moving money through time & risk to create more value</div>
+        <div class="citem"><div class="cdot"></div>5 actors: Households, Businesses, Government, Central Banks, Traders</div>
+        <div class="citem"><div class="cdot"></div>3 lenses: Investor, Trader, Business Owner</div>
+      </div>
+      <div class="lformula"><span class="lformula-label">Core truth</span>Money now &gt; Same money later · Always</div>
+      <div class="ltag">Foundation</div>
+      <div class="click-hint">Click to explore</div>
+    </div>
+    <div class="lcard" id="lesson-2" data-lesson="2">
+      <div class="glow"></div>
+      <div class="lnum">Lesson 02</div>
+      <div class="ltitle">Financial Statements — The X-Ray</div>
+      <div class="lconcepts">
+        <div class="citem"><div class="cdot"></div>Income statement: Revenue − Expenses = Profit</div>
+        <div class="citem"><div class="cdot"></div>Balance sheet: Assets = Liabilities + Equity</div>
+        <div class="citem"><div class="cdot"></div>Cash flow: Profitable companies can still go bankrupt</div>
+      </div>
+      <div class="lformula"><span class="lformula-label">Golden equation</span>Assets = Liabilities + Owner's Equity</div>
+      <div class="ltag">Accounting</div>
+      <div class="click-hint">Click to explore</div>
+    </div>
+    <div class="lcard" id="lesson-3" data-lesson="3">
+      <div class="glow"></div>
+      <div class="lnum">Lesson 03</div>
+      <div class="ltitle">Time Value of Money</div>
+      <div class="lconcepts">
+        <div class="citem"><div class="cdot"></div>FV = PV × (1 + r)ⁿ — compounding, the 8th wonder</div>
+        <div class="citem"><div class="cdot"></div>PV = FV ÷ (1 + r)ⁿ — discounting future value</div>
+        <div class="citem"><div class="cdot"></div>Rule of 72: Years to double = 72 ÷ rate</div>
+      </div>
+      <div class="lformula"><span class="lformula-label">The superpower</span>Rs.100k @ 10% × 30yr = Rs.17.4 Lakh</div>
+      <div class="ltag">Mathematics</div>
+      <div class="click-hint">Click to explore</div>
+    </div>
+    <div class="lcard" id="lesson-4" data-lesson="4">
+      <div class="glow"></div>
+      <div class="lnum">Lesson 04</div>
+      <div class="ltitle">Valuation — P/E & DCF</div>
+      <div class="lconcepts">
+        <div class="citem"><div class="cdot"></div>P/E = Stock Price ÷ Earnings Per Share</div>
+        <div class="citem"><div class="cdot"></div>DCF = sum of future cash flows discounted to today</div>
+        <div class="citem"><div class="cdot"></div>Buy when Market Price &lt; Intrinsic Value</div>
+      </div>
+      <div class="lformula"><span class="lformula-label">Investor's edge</span>Intrinsic value − Market price = Your profit potential</div>
+      <div class="ltag">Valuation</div>
+      <div class="click-hint">Click to explore</div>
+    </div>
+  </div>
+  <div class="insight reveal reveal-d2"><strong>Elite insight:</strong> When interest rates rise, the "r" in PV = FV ÷ (1+r)ⁿ rises, making future cash flows worth less today — which is exactly why stock markets crash during rate hike cycles. Every major market move in 2022 was predicted by this single equation.</div>
+</section>
+
+<!-- ══════════════ PHASE 2 ══════════════ -->
+<section class="phase-section ph2" id="phase-2">
+  <div class="phase-num-bg">2</div>
+  <div class="phase-hdr reveal">
+    <div class="phase-div"></div>
+    <div class="phase-eye">Phase 02 · The Arena</div>
+    <h2 class="phase-title">Markets — Stocks, Forex & Bonds</h2>
+    <p class="phase-subtitle">Enter the marketplace. Understand what moves prices, how forex dominates everything, and why bonds are the puppet masters of all assets.</p>
+  </div>
+  <div class="lg lg-3 reveal reveal-d1">
+    <div class="lcard" id="lesson-5" data-lesson="5">
+      <div class="glow"></div>
+      <div class="lnum">Lesson 05</div>
+      <div class="ltitle">Stock Markets — NEPSE & Global</div>
+      <div class="lconcepts">
+        <div class="citem"><div class="cdot"></div>Stock market = regulated auction for company ownership</div>
+        <div class="citem"><div class="cdot"></div>4 phases: Accumulation → Bull → Distribution → Bear</div>
+        <div class="citem"><div class="cdot"></div>NEPSE: 80% retail — more emotional, more exploitable</div>
+      </div>
+      <div class="lformula"><span class="lformula-label">Key ratio</span>Market Cap = Stock Price × Total Shares Outstanding</div>
+      <div class="ltag">Equities</div>
+      <div class="click-hint">Click to explore</div>
+    </div>
+    <div class="lcard" id="lesson-6" data-lesson="6">
+      <div class="glow"></div>
+      <div class="lnum">Lesson 06</div>
+      <div class="ltitle">The Forex Market — $7.5T/Day</div>
+      <div class="lconcepts">
+        <div class="citem"><div class="cdot"></div>Liquidity hierarchy: Interbank → Funds → Brokers → You</div>
+        <div class="citem"><div class="cdot"></div>XAU/USD driven by USD strength, rates, inflation, risk</div>
+        <div class="citem"><div class="cdot"></div>Kill zones: London open & NY-London overlap (NPT)</div>
+      </div>
+      <div class="lformula"><span class="lformula-label">SMC truth</span>Banks manufacture sweeps → your edge: read their footprints</div>
+      <div class="ltag">Forex / XAU</div>
+      <div class="click-hint">Click to explore</div>
+    </div>
+    <div class="lcard" id="lesson-7" data-lesson="7">
+      <div class="glow"></div>
+      <div class="lnum">Lesson 07</div>
+      <div class="ltitle">Bonds & Interest Rates</div>
+      <div class="lconcepts">
+        <div class="citem"><div class="cdot"></div>Bond price ↑ → Yield ↓. Always inverse. Zero exceptions.</div>
+        <div class="citem"><div class="cdot"></div>Inverted yield curve predicts every US recession since 1955</div>
+        <div class="citem"><div class="cdot"></div>US 10-year yield = most important number in global finance</div>
+      </div>
+      <div class="lformula"><span class="lformula-label">Rate hike chain</span>Fed hikes → USD up → Gold down → EM sells off</div>
+      <div class="ltag">Fixed Income</div>
+      <div class="click-hint">Click to explore</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ PHASE 3 ══════════════ -->
+<section class="phase-section ph3" id="phase-3">
+  <div class="phase-num-bg">3</div>
+  <div class="phase-hdr reveal">
+    <div class="phase-div"></div>
+    <div class="phase-eye">Phase 03 · The Big Picture</div>
+    <h2 class="phase-title">Macroeconomics</h2>
+    <p class="phase-subtitle">GDP, inflation, unemployment, and central banks — the forces that govern all markets. Elite traders think macro first, chart second.</p>
+  </div>
+  <div class="lg lg-2 reveal reveal-d1">
+    <div class="lcard" id="lesson-8" data-lesson="8">
+      <div class="glow"></div>
+      <div class="lnum">Lesson 08</div>
+      <div class="ltitle">GDP, Inflation & Unemployment</div>
+      <div class="lconcepts">
+        <div class="citem"><div class="cdot"></div>GDP = C + I + G + (X−M) — total economic output</div>
+        <div class="citem"><div class="cdot"></div>Inflation (CPI): Target ~2%. Nepal runs 6–10% typically.</div>
+        <div class="citem"><div class="cdot"></div>Phillips Curve: Low unemployment → higher inflation</div>
+        <div class="citem"><div class="cdot"></div>Macro loop: heat → hike → cool → cut → heat again</div>
+      </div>
+      <div class="lformula"><span class="lformula-label">Nepal reality</span>Nepal imports USD inflation via oil — NRB responds to Fed indirectly</div>
+      <div class="ltag">Macroeconomics</div>
+      <div class="click-hint">Click to explore</div>
+    </div>
+    <div class="lcard" id="lesson-9" data-lesson="9">
+      <div class="glow"></div>
+      <div class="lnum">Lesson 09</div>
+      <div class="ltitle">Central Banks — The Puppet Masters</div>
+      <div class="lconcepts">
+        <div class="citem"><div class="cdot"></div>4 weapons: Interest rates, QE/QT, Reserve requirements, Forward guidance</div>
+        <div class="citem"><div class="cdot"></div>Markets move on SURPRISE vs expectations — not the number itself</div>
+        <div class="citem"><div class="cdot"></div>Fed decisions ripple globally — NEPSE & XAU/USD both react</div>
+        <div class="citem"><div class="cdot"></div>FOMC meets 8× a year — your highest-volatility events</div>
+      </div>
+      <div class="lformula"><span class="lformula-label">Macro calendar</span>CPI → NFP → FOMC → GDP → repeat quarterly</div>
+      <div class="ltag">Monetary Policy</div>
+      <div class="click-hint">Click to explore</div>
+    </div>
+  </div>
+  <div class="insight reveal reveal-d2"><strong>Gold trader's macro edge:</strong> Before every trade, check DXY direction, US 10-year real yield, and risk sentiment. These three macro inputs give you the bias. Your SMC setup gives you the entry. Together = high-probability trades that 95% of retail traders never understand.</div>
+</section>
+
+<!-- ══════════════ PHASE 4 ══════════════ -->
+<section class="phase-section ph4" id="phase-4">
+  <div class="phase-num-bg">4</div>
+  <div class="phase-hdr reveal">
+    <div class="phase-div"></div>
+    <div class="phase-eye">Phase 04 · The Engine Room</div>
+    <h2 class="phase-title">Business & Corporate Finance</h2>
+    <p class="phase-subtitle">How companies raise money, structure it, and build cash-generating machines. Apply this to your web agency, trading, and every investment decision.</p>
+  </div>
+  <div class="lg lg-2 reveal reveal-d1">
+    <div class="lcard" id="lesson-10" data-lesson="10">
+      <div class="glow"></div>
+      <div class="lnum">Lesson 10</div>
+      <div class="ltitle">Debt vs Equity & Capital Structure</div>
+      <div class="lconcepts">
+        <div class="citem"><div class="cdot"></div>Debt: cheaper, tax-deductible, but default risk is real</div>
+        <div class="citem"><div class="cdot"></div>Equity: no repayment, but dilutes ownership permanently</div>
+        <div class="citem"><div class="cdot"></div>WACC = (Equity% × Ke) + (Debt% × Kd × (1−Tax))</div>
+        <div class="citem"><div class="cdot"></div>ROIC > WACC = value creation. ROIC < WACC = destruction.</div>
+      </div>
+      <div class="lformula"><span class="lformula-label">Leverage truth</span>Same math as your trading: leverage amplifies both wins and losses</div>
+      <div class="ltag">Corp Finance</div>
+      <div class="click-hint">Click to explore</div>
+    </div>
+    <div class="lcard" id="lesson-11" data-lesson="11">
+      <div class="glow"></div>
+      <div class="lnum">Lesson 11</div>
+      <div class="ltitle">How Companies Actually Make Money</div>
+      <div class="lconcepts">
+        <div class="citem"><div class="cdot"></div>8 archetypes: Subscription, Marketplace, Advertising, Lending, Product, Razor/Blade, Franchise, Infrastructure</div>
+        <div class="citem"><div class="cdot"></div>Unit economics: LTV must be ≥3× CAC. Non-negotiable.</div>
+        <div class="citem"><div class="cdot"></div>Flywheels: self-reinforcing loops where growth accelerates growth</div>
+        <div class="citem"><div class="cdot"></div>5 key metrics: Gross margin, Net margin, LTV:CAC, Payback, Revenue/employee</div>
+      </div>
+      <div class="lformula"><span class="lformula-label">Bishal Trades application</span>CAC: Rs.5K · LTV: Rs.90K · Ratio: 18:1 — exceptional</div>
+      <div class="ltag">Business Models</div>
+      <div class="click-hint">Click to explore</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ PHASE 5 ══════════════ -->
+<section class="phase-section ph5" id="phase-5">
+  <div class="phase-num-bg">5</div>
+  <div class="phase-hdr reveal">
+    <div class="phase-div"></div>
+    <div class="phase-eye">Phase 05 · The Advanced Edge</div>
+    <h2 class="phase-title">Risk, Probability & Algorithms</h2>
+    <p class="phase-subtitle">This separates survivors from statistics. Risk management first, chart analysis second. Always. Without exception.</p>
+  </div>
+  <div class="lg lg-3 reveal reveal-d1">
+    <div class="lcard" id="lesson-12" data-lesson="12">
+      <div class="glow"></div>
+      <div class="lnum">Lesson 12</div>
+      <div class="ltitle">Risk Management — The Science of Surviving</div>
+      <div class="lconcepts">
+        <div class="citem"><div class="cdot"></div>Never risk >1–2% of account per trade — ever</div>
+        <div class="citem"><div class="cdot"></div>Position size = Dollar risk ÷ (Stop × pip value)</div>
+        <div class="citem"><div class="cdot"></div>6 Laws: math sizing, structure stops, no stop moving, scale out, 3% daily limit, correlation awareness</div>
+      </div>
+      <div class="lformula"><span class="lformula-label">The asymmetry</span>−50% needs +100% to recover · −75% needs +300%</div>
+      <div class="ltag">Risk Mgmt</div>
+      <div class="click-hint">Click to explore</div>
+    </div>
+    <div class="lcard" id="lesson-13" data-lesson="13">
+      <div class="glow"></div>
+      <div class="lnum">Lesson 13</div>
+      <div class="ltitle">Probability Thinking</div>
+      <div class="lconcepts">
+        <div class="citem"><div class="cdot"></div>Expectancy = (Win% × Avg Win) − (Loss% × Avg Loss)</div>
+        <div class="citem"><div class="cdot"></div>35% win rate + 3R avg win = PROFITABLE over 100 trades</div>
+        <div class="citem"><div class="cdot"></div>Real markets have fat tails — extreme events happen far more than models predict</div>
+      </div>
+      <div class="lformula"><span class="lformula-label">The pro mindset shift</span>Amateur: "This trade will go up" · Pro: "Over 100 occurrences, I expect +0.4R"</div>
+      <div class="ltag">Probability</div>
+      <div class="click-hint">Click to explore</div>
+    </div>
+    <div class="lcard" id="lesson-14" data-lesson="14">
+      <div class="glow"></div>
+      <div class="lnum">Lesson 14</div>
+      <div class="ltitle">Algorithmic Trading</div>
+      <div class="lconcepts">
+        <div class="citem"><div class="cdot"></div>5 layers: Data → Signal → Risk Filter → Execution → Analytics</div>
+        <div class="citem"><div class="cdot"></div>Backtest: in-sample build + out-of-sample validation always</div>
+        <div class="citem"><div class="cdot"></div>Sharpe Ratio: return per unit of risk. Target >1.5</div>
+      </div>
+      <div class="lformula"><span class="lformula-label">Your SMC algo roadmap</span>Formalize → Python backtest → Paper 500 trades → Live micro → Scale</div>
+      <div class="ltag">Algo Trading</div>
+      <div class="click-hint">Click to explore</div>
+    </div>
+  </div>
+  <div class="insight reveal reveal-d2" style="border-left-color:var(--pk)"><strong style="color:var(--pk)">Expectancy revelation:</strong> A 35% win rate with 3R average win (expectancy +0.4R) beats a 65% win rate with 0.8R average win (expectancy −0.32R). The first compounds wealth. The second guarantees ruin — no matter how good it feels to win most trades.</div>
+</section>
+
+<!-- ══════════════ PHASE 6 ══════════════ -->
+<section class="phase-section ph6" id="phase-6">
+  <div class="phase-num-bg">6</div>
+  <div class="phase-hdr reveal">
+    <div class="phase-div"></div>
+    <div class="phase-eye">Phase 06 · The Elite Level</div>
+    <h2 class="phase-title">Elite Level Thinking</h2>
+    <p class="phase-subtitle">Capital allocation, hedge funds, private equity, and global money flow — the lens that lets you understand why big money moves the way it does, and how to position ahead of it.</p>
+  </div>
+  <div class="lg lg-3 reveal reveal-d1">
+    <div class="lcard" id="lesson-15" data-lesson="15">
+      <div class="glow"></div>
+      <div class="lnum">Lesson 15</div>
+      <div class="ltitle">Capital Allocation — The Meta-Skill</div>
+      <div class="lconcepts">
+        <div class="citem"><div class="cdot"></div>Priority: Reinvest in high-ROIC ops → Acquisitions → Return capital → Hold cash</div>
+        <div class="citem"><div class="cdot"></div>Every deployment rejects all other opportunities (opportunity cost)</div>
+        <div class="citem"><div class="cdot"></div>Best allocators often make their highest returns by NOT acting</div>
+      </div>
+      <div class="lformula"><span class="lformula-label">The elite question</span>Not "Is this good?" but "Is this the BEST use of capital right now?"</div>
+      <div class="ltag">Capital Alloc.</div>
+      <div class="click-hint">Click to explore</div>
+    </div>
+    <div class="lcard" id="lesson-16" data-lesson="16">
+      <div class="glow"></div>
+      <div class="lnum">Lesson 16</div>
+      <div class="ltitle">Hedge Funds & Private Equity</div>
+      <div class="lconcepts">
+        <div class="citem"><div class="cdot"></div>Hedge funds: 2% management + 20% performance fee (2 and 20)</div>
+        <div class="citem"><div class="cdot"></div>Strategies: Global Macro, Quantitative, Long/Short, Event-Driven</div>
+        <div class="citem"><div class="cdot"></div>PE: LBO = 30% equity + 70% debt → improve → sell at 3–5× multiple</div>
+      </div>
+      <div class="lformula"><span class="lformula-label">Your funded account = your first fund</span>Treat The 5%ers like an institutional LP. Same discipline.</div>
+      <div class="ltag">Institutions</div>
+      <div class="click-hint">Click to explore</div>
+    </div>
+    <div class="lcard" id="lesson-17" data-lesson="17">
+      <div class="glow"></div>
+      <div class="lnum">Lesson 17</div>
+      <div class="ltitle">Global Money Flow</div>
+      <div class="lconcepts">
+        <div class="citem"><div class="cdot"></div>$8 trillion moves daily — direction determines everything</div>
+        <div class="citem"><div class="cdot"></div>Fed hikes → USD up → EM capital exits → NEPSE falls → Gold drops initially</div>
+        <div class="citem"><div class="cdot"></div>De-dollarization: central banks buying 1,000+ tonnes gold/yr — structural gold bull</div>
+      </div>
+      <div class="lformula"><span class="lformula-label">6-layer decision framework</span>Macro → Flows → Fundamentals → Setup → Risk → Capital Allocation</div>
+      <div class="ltag">Global Macro</div>
+      <div class="click-hint">Click to explore</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ FINAL ══════════════ -->
+<section class="final-sec" id="final">
+  <h2 class="final-title reveal">The knowledge<br>is <span class="acc">yours.</span><br>Now execute.</h2>
+  <p class="final-sub reveal reveal-d1">17 lessons. 6 phases. One integrated framework connecting a café's finances to Fed policy to your XAU/USD entry. You now think like a Goldman analyst.</p>
+  <div class="roadmap-grid reveal reveal-d2">
+    <div class="road-card"><div class="road-card-time" style="color:var(--y)">Now — 30 days</div><div class="road-card-items">Build macro dashboard<br>Formalize SMC checklist<br>Track trade expectancy</div></div>
+    <div class="road-card"><div class="road-card-time" style="color:var(--t)">30–90 days</div><div class="road-card-items">Pass funded account eval<br>Read macro daily<br>Start Python backtest env</div></div>
+    <div class="road-card"><div class="road-card-time" style="color:var(--p)">3–12 months</div><div class="road-card-items">Deploy semi-auto signals<br>200 journaled trades<br>Analyze 5 NEPSE stocks</div></div>
+    <div class="road-card"><div class="road-card-time" style="color:var(--gold)">1–3 years</div><div class="road-card-items">External capital pitch<br>Scale Bishal Trades<br>Dubai — trading income</div></div>
+  </div>
+</section>
+
+</main>
+
+<footer id="footer">
+  <div class="footer-brand">Bishal Trades</div>
+  <div class="footer-copy">Finance Mastery · 17 Lessons · 2026</div>
+</footer>
+
+<!-- ═══════════ MODAL ═══════════ -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal">
+    <div class="modal-header" id="modal-header">
+      <div class="modal-phase-tag" id="modal-phase-tag"></div>
+      <div class="modal-title" id="modal-title"></div>
+      <div class="modal-subtitle" id="modal-subtitle"></div>
+      <button class="modal-close" id="modal-close">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- ═══════════ CHATBOT ═══════════ -->
+<button id="chatbot-btn" title="Ask Bishal Mind">
+  <svg class="chat-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+  </svg>
+  <svg class="close-icon" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round">
+    <path d="M17 5L5 17M5 5l12 12"/>
+  </svg>
+</button>
+
+<div id="chatbot-panel">
+  <div class="cb-header">
+    <div class="cb-avatar"><div class="cb-avatar-inner">BM</div></div>
+    <div class="cb-header-info">
+      <div class="cb-name">Bishal Mind</div>
+      <div class="cb-status"><div class="cb-status-dot"></div>Ready to teach</div>
+    </div>
+  </div>
+  <div class="cb-messages" id="cb-messages">
+    <div class="cb-msg ai">
+      <div class="cb-bubble">Hey! I'm <strong>Bishal Mind</strong> — your personal finance AI. Ask me anything from this course: TVM, DCF, risk management, gold trading, macro... I'll break it down clearly. What do you want to understand?</div>
+      <div class="cb-msg-time">Just now</div>
+    </div>
+  </div>
+  <div class="cb-suggestions" id="cb-suggestions">
+    <button class="cb-sug" data-q="Explain compound interest with a Nepal example">Compound interest</button>
+    <button class="cb-sug" data-q="How does gold price react when Fed raises rates?">Gold & Fed rates</button>
+    <button class="cb-sug" data-q="What is expectancy in trading and how do I calculate it?">Expectancy formula</button>
+    <button class="cb-sug" data-q="Explain DCF valuation simply">DCF explained</button>
+  </div>
+  <div class="cb-input-area">
+    <textarea class="cb-input" id="cb-input" placeholder="Ask anything about finance..." rows="1"></textarea>
+    <button class="cb-send" id="cb-send">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"><path d="M14 2L2 8l4 2m8-8l-6 12-2-4m8-8L6 10"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+/* ═══════ PARTICLES ═══════ */
+(function(){
+  const c=document.getElementById('particles'),ctx=c.getContext('2d');
+  let W,H,pts=[];
+  function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight}
+  resize();window.addEventListener('resize',resize);
+  const cols=['#ffe144','#00f5d4','#ff6b35','#b14aed','#ff3d78','#7fff6e'];
+  for(let i=0;i<100;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.4+.3,c:cols[Math.floor(Math.random()*cols.length)],o:Math.random()*.45+.08});
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=p.c;ctx.globalAlpha=p.o;ctx.fill();
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<-10)p.x=W+10;if(p.x>W+10)p.x=-10;
+      if(p.y<-10)p.y=H+10;if(p.y>H+10)p.y=-10;
+    });
+    ctx.lineWidth=.3;
+    for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+      const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<85){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.strokeStyle=pts[i].c;ctx.globalAlpha=(1-d/85)*.1;ctx.stroke();}
+    }
+    ctx.globalAlpha=1;requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ═══════ SIDEBAR TOGGLE ═══════ */
+const toggle=document.getElementById('sidebar-toggle');
+const sidebar=document.getElementById('sidebar');
+const mainEl=document.getElementById('main-content');
+const footerEl=document.getElementById('footer');
+let sidebarOpen=window.innerWidth>900;
+function setSidebar(open){
+  sidebarOpen=open;
+  sidebar.classList.toggle('collapsed',!open);
+  if(window.innerWidth<=900){sidebar.classList.toggle('mobile-open',open);return;}
+  mainEl.classList.toggle('sidebar-collapsed',!open);
+  footerEl.classList.toggle('sidebar-collapsed',!open);
+  toggle.classList.toggle('open',open);
+}
+setSidebar(window.innerWidth>900);
+toggle.addEventListener('click',()=>setSidebar(!sidebarOpen));
+
+/* ═══════ NAV SMOOTH SCROLL ═══════ */
+document.querySelectorAll('.nav-link[data-target]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const id=btn.getAttribute('data-target');
+    const el=document.getElementById(id);
+    if(el){
+      const top=el.getBoundingClientRect().top+window.scrollY-80;
+      window.scrollTo({top,behavior:'smooth'});
+    }
+    if(window.innerWidth<=900)setSidebar(false);
+    document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+/* ═══════ SCROLL REVEAL & PROGRESS ═══════ */
+const reveals=document.querySelectorAll('.reveal');
+const ro=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')})},{threshold:.1});
+reveals.forEach(r=>ro.observe(r));
+window.addEventListener('scroll',()=>{
+  const pct=Math.round(window.scrollY/(document.body.scrollHeight-window.innerHeight)*100);
+  document.getElementById('np-fill').style.width=Math.min(pct,100)+'%';
+  // Update active nav
+  const all=[...document.querySelectorAll('.phase-section [id^=lesson-]')];
+  let active=null;
+  all.forEach(el=>{if(el.getBoundingClientRect().top<=160)active=el.id});
+  if(active){
+    document.querySelectorAll('.nav-link').forEach(l=>{
+      l.classList.toggle('active',l.getAttribute('data-target')===active);
+    });
+  }
+},{passive:true});
+
+/* ═══════ HERO REVEAL ═══════ */
+window.addEventListener('load',()=>{
+  document.querySelectorAll('.hero .reveal').forEach((el,i)=>{setTimeout(()=>el.classList.add('visible'),180+i*110)});
+});
+
+/* ═══════ CARD 3D TILT ═══════ */
+document.querySelectorAll('.lcard').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    card.style.transform=`translateY(-5px) rotateX(${-y*5}deg) rotateY(${x*5}deg)`;
+  });
+  card.addEventListener('mouseleave',()=>{card.style.transform=''});
+});
+
+/* ═══════════════════════════════════════
+   LESSON DATA — FULL DEEP CONTENT
+═══════════════════════════════════════ */
+const LESSONS = {
+1:{
+  phase:'Phase 01 · Foundations',color:'var(--p1)',
+  title:'What is Finance & How Money Flows in the World',
+  subtitle:'The single most important mental map in finance — understand this and everything else connects.',
+  sections:[
+    {type:'text',title:'The Core Definition',content:'Finance is simply the science of moving money through time and risk to create more value. Strip away all the complexity — every financial product ever invented (stocks, bonds, loans, derivatives, crypto) is just a different version of this one sentence. Money moves from people who have it and don\'t need it right now → to people who need it now and will pay back more later. A bank is just a pipe. A stock market is just a marketplace. You — as a trader or investor — are someone who profits by understanding how that water flows.'},
+    {type:'keypoints',title:'The 5 Key Actors in Finance',items:[
+      {icon:'🏠',text:'<strong>Households:</strong> Earn, save, borrow, and spend. When you deposit money in a Nepali bank, you are supplying capital to the system. When you take a home loan, you are demanding capital.'},
+      {icon:'🏢',text:'<strong>Businesses:</strong> The creators of products and services. They demand capital to grow (from banks or investors) and supply profits back to investors. Ncell needs capital to build towers. It returns dividends to shareholders.'},
+      {icon:'🏛️',text:'<strong>Government:</strong> Tax, spend, and borrow. Nepal\'s government borrows by issuing Treasury Bills to fund roads, hospitals, and salaries. This competes with private borrowing for the same capital.'},
+      {icon:'🏦',text:'<strong>Central Banks (NRB, Fed):</strong> The most powerful actor. They control the price of money itself (interest rates), the supply of money (QE/QT), and the rules of the game (reserve requirements). They don\'t serve you — they serve the entire economy.'},
+      {icon:'📈',text:'<strong>Traders & Investors:</strong> Move capital toward opportunity. As a gold trader, you are the most agile player — you can profit from price moves in either direction, unlike a bank or business that can only lend long.'},
+    ]},
+    {type:'chart',title:'How Money Circulates — The Flow',chartId:'money-flow-chart',chartType:'doughnut',chartData:{labels:['Bank Lending','Stock Markets','Bond Markets','Forex','Derivatives'],datasets:[{data:[28,18,38,11,5],backgroundColor:['#ffe144','#00f5d4','#ff6b35','#b14aed','#ff3d78'],borderColor:'rgba(0,0,0,0)',borderWidth:0}]}},
+    {type:'formula',label:'Finance in one sentence',text:'Finance = Moving money through time + Managing risk + Creating more value\n\nThe "time" part: Rs.100,000 today ≠ Rs.100,000 next year (TVM)\nThe "risk" part: Higher risk must be rewarded with higher return\nThe "more value" part: Every deployment must beat opportunity cost'},
+    {type:'terms',title:'Essential Vocabulary',terms:[{n:'Capital',d:'Money or assets deployed to generate returns'},{n:'Liquidity',d:'How easily an asset can be converted to cash without losing value'},{n:'Return',d:'Profit generated relative to capital invested'},{n:'Risk',d:'Probability and magnitude of losing capital'},{n:'Market',d:'Any system where buyers and sellers meet to exchange assets'},{n:'Opportunity cost',d:'The return you forgo by choosing one investment over another'}]},
+    {type:'example',label:'Simple Example — Kathmandu Momo Shop',text:'Your friend opens a momo stall. He needs Rs.50,000 to start. He borrows Rs.30,000 from his father (debt) and puts Rs.20,000 of his own money (equity). He earns Rs.15,000/month. After paying Rs.2,500 interest to his father and Rs.5,000 in costs, net profit = Rs.7,500/month. <strong>ROE = Rs.7,500 ÷ Rs.20,000 = 37.5% per month</strong>. Leverage worked for him here.'},
+    {type:'practice',label:'Your Practice Tasks',items:['When you put money in a Nepali bank, trace where that money actually goes and who ultimately uses it','Name 3 things that could cause capital to flow OUT of Nepal and into US markets this year','As a gold trader, which of the 5 actors affect your XAU/USD position the most and why?']}
+  ]
+},
+2:{
+  phase:'Phase 01 · Foundations',color:'var(--p1)',
+  title:'Financial Statements — The X-Ray Vision of Business',
+  subtitle:'Three documents tell a company\'s complete story. Read all three together and nothing can be hidden from you.',
+  sections:[
+    {type:'text',title:'Why Financial Statements Matter for Traders',content:'Most retail traders never read a financial statement. This is a massive mistake. Financial statements explain WHY stocks move, WHY companies collapse, and WHY certain businesses are worth 50× earnings while others trade at 5×. When you analyze a NEPSE-listed company like Nabil Bank, these three documents tell you everything: is revenue growing? Are profits real? Is the business generating actual cash? Understanding this is what separates an investor from a gambler.'},
+    {type:'chart',title:'Sample Income Statement — Café Kathmandu (Monthly)',chartId:'income-chart',chartType:'bar',chartData:{labels:['Revenue','COGS','Gross Profit','Operating Exp.','Net Profit'],datasets:[{label:'Rs. (thousands)',data:[840,294,546,360,186],backgroundColor:['#ffe144','#ff6b35','#00f5d4','#b14aed','#7fff6e'],borderWidth:0}]},chartOptions:{scales:{y:{ticks:{callback:v=>v+'K'}}}}},
+    {type:'keypoints',title:'The Three Financial Statements',items:[
+      {icon:'📊',text:'<strong>Income Statement (P&L):</strong> The video — shows what happened over a time period. Revenue − COGS = Gross Profit. Gross Profit − Operating Expenses = Net Profit. Profit Margin = Net Profit ÷ Revenue × 100.'},
+      {icon:'⚖️',text:'<strong>Balance Sheet:</strong> The photograph — a snapshot at one moment. Assets = Liabilities + Equity. ALWAYS. This equation never breaks. Current assets (cash, inventory) vs non-current (equipment, property). Current liabilities (due within 1yr) vs long-term.'},
+      {icon:'💵',text:'<strong>Cash Flow Statement:</strong> The reality check — actual cash movement. Three buckets: Operating (core business cash), Investing (capex, acquisitions), Financing (loans, equity raises). Free Cash Flow = Operating CF − Capex. This is Warren Buffett\'s most important number.'},
+    ]},
+    {type:'formula',label:'Key Ratios from Financial Statements',text:'Gross Margin = Gross Profit ÷ Revenue × 100\nNet Margin = Net Profit ÷ Revenue × 100\nROE = Net Profit ÷ Shareholder Equity × 100\nDebt-to-Equity = Total Debt ÷ Total Equity\nCurrent Ratio = Current Assets ÷ Current Liabilities (>1.5 = healthy)\nFree Cash Flow = Operating Cash Flow − Capital Expenditures'},
+    {type:'terms',title:'Key Accounting Terms',terms:[{n:'Revenue',d:'Total money earned from sales before any deductions'},{n:'COGS',d:'Direct costs to produce/deliver the product (ingredients, materials)'},{n:'Gross profit',d:'Revenue minus COGS — money left after making the product'},{n:'EBITDA',d:'Earnings before interest, taxes, depreciation & amortization'},{n:'Working capital',d:'Current assets minus current liabilities — operational buffer'},{n:'Free cash flow',d:'Cash left after maintaining and expanding the business'}]},
+    {type:'chart',title:'Netflix 2020 — The P&L vs Cash Flow Trap',chartId:'netflix-chart',chartType:'bar',chartData:{labels:['Net Income','Free Cash Flow'],datasets:[{label:'USD Billions',data:[2.76,-2.89],backgroundColor:['#7fff6e','#ff3d78'],borderWidth:0}]},chartOptions:{scales:{y:{ticks:{callback:v=>v+'B'}}}}},
+    {type:'example',label:'Real NEPSE Example — Nabil Bank',text:'Nabil Bank\'s income statement shows interest income (revenue from loans) minus interest expenses (cost of deposits) = Net Interest Income. Then subtract operating costs (salaries, branches) = Pre-tax profit. Tax paid → Net profit. This flows to the balance sheet as retained earnings, increasing equity. The cash flow statement confirms whether profits are backed by real cash collections or just accounting entries. <strong>A bank with growing profits but falling operating cash flow is a red flag.</strong>'},
+    {type:'practice',label:'Your Practice Tasks',items:['Go to NEPSE\'s official site and pull the latest annual report for Nabil Bank. Find their Revenue, Net Profit, and calculate the net margin','Find a company with a "profit" but negative free cash flow — explain why this can lead to bankruptcy','If Bishal Trades web agency has Rs.500K revenue, Rs.150K in design costs, Rs.100K salaries, and Rs.50K rent — build the full income statement']}
+  ]
+},
+3:{
+  phase:'Phase 01 · Foundations',color:'var(--p1)',
+  title:'Time Value of Money — Why a Rupee Today Beats a Rupee Tomorrow',
+  subtitle:'The single most foundational concept in all of finance. Every loan, mortgage, stock valuation, and bond price is a TVM equation in disguise.',
+  sections:[
+    {type:'text',title:'The Insight That Changes Everything',content:'If I offer you Rs.100,000 today OR Rs.100,000 exactly one year from now — you take today. Every time. No question. Why? Three reasons: (1) You can invest it now and have MORE than Rs.100,000 by next year. (2) Inflation means Rs.100,000 next year buys less. (3) Risk — what if the person can\'t pay? This insight — money now > same money later — is called the Time Value of Money and it is the engine that powers literally everything in finance.'},
+    {type:'chart',title:'Rs. 100,000 Compounding at Different Rates — 30 Years',chartId:'tvm-chart',chartType:'line',chartData:{labels:['0','5','10','15','20','25','30'],datasets:[{label:'7% (NRB FD)',data:[100000,140255,196715,275903,386968,542743,761226],borderColor:'#00f5d4',fill:false,tension:0.4,pointRadius:3},{label:'12% (NEPSE avg)',data:[100000,176234,310585,547357,964629,1700006,2995992],borderColor:'#ffe144',fill:false,tension:0.4,pointRadius:3},{label:'20% (active trading)',data:[100000,248832,619174,1540702,3833760,9539622,23737631],borderColor:'#ff6b35',fill:false,tension:0.4,pointRadius:3}]},chartOptions:{scales:{y:{ticks:{callback:v=>v>=1000000?'₨'+(v/1000000).toFixed(1)+'M':'₨'+(v/1000).toFixed(0)+'K'}}}}},
+    {type:'keypoints',title:'The Two Directions of TVM',items:[
+      {icon:'➡️',text:'<strong>Compounding (Moving Forward):</strong> FV = PV × (1 + r)ⁿ. Rs.100,000 at 10% for 5 years = Rs.161,051. The interest earns interest. This is why starting to invest at 22 vs 32 creates a gap of millions by retirement.'},
+      {icon:'⬅️',text:'<strong>Discounting (Moving Backward):</strong> PV = FV ÷ (1 + r)ⁿ. Someone promises to pay you Rs.500,000 in 5 years. If you can earn 10% elsewhere, that promise is worth Rs.310,461 TODAY. This is how all assets are valued.'},
+      {icon:'⚡',text:'<strong>Rule of 72:</strong> Divide 72 by the interest rate to find years to double. 6% → 12 years. 10% → 7.2 years. 15% → 4.8 years. This also means: Nepal\'s 8% inflation halves the purchasing power of idle cash in just 9 years. Money sitting in a drawer is actively losing value.'},
+    ]},
+    {type:'formula',label:'The Complete TVM Toolkit',text:'Future Value:    FV = PV × (1 + r)ⁿ\nPresent Value:   PV = FV ÷ (1 + r)ⁿ\nRule of 72:      Years to double ≈ 72 ÷ r%\nAnnuity PV:      PV = PMT × [1 − (1+r)^-n] ÷ r\nPerpetity PV:    PV = Cash Flow ÷ Discount Rate\n\nReal rate ≈ Nominal rate − Inflation rate\n(Fisher equation: (1+real) = (1+nominal)÷(1+inflation))'},
+    {type:'terms',title:'TVM Vocabulary',terms:[{n:'PV (Present Value)',d:'What a future amount is worth in today\'s money'},{n:'FV (Future Value)',d:'What today\'s money will grow to in the future'},{n:'Discount rate',d:'The rate used to bring future cash flows to today\'s value'},{n:'Annuity',d:'Series of equal payments at regular intervals (like EMI)'},{n:'Perpetuity',d:'Infinite series of equal payments (like a dividend stock)'},{n:'Real rate',d:'Nominal return minus inflation — your actual purchasing power gain'}]},
+    {type:'example',label:'Gold Trader Application',text:'When the Fed raises rates from 0% to 5.25%, the discount rate in every DCF model on earth rises. A stock promising Rs.1,000,000 in profits 10 years from now was worth Rs.905,000 today at 1%. At 5.25% discount rate, it\'s worth only Rs.600,000 today — a 34% drop in value on paper, with no change to the underlying business. <strong>This is exactly why growth stocks crashed 60–80% in 2022</strong>. TVM explains everything.'},
+    {type:'practice',label:'Your Practice Tasks',items:['Calculate: Rs.200,000 invested at 9% for 8 years — what is the future value? Check with Rule of 72.','You\'re promised Rs.500,000 in 3 years. Your opportunity rate is 12%. Should you accept Rs.350,000 today instead? Show the math.','Your web business generates Rs.50,000/month in free cash flow indefinitely. At a 15% discount rate, what is the business worth today? (Use perpetuity formula)']}
+  ]
+},
+4:{
+  phase:'Phase 01 · Foundations',color:'var(--p1)',
+  title:'Basic Valuation — P/E Ratio & Your First DCF',
+  subtitle:'Is this asset cheap or expensive? The two tools that answer this question power every professional investment decision on earth.',
+  sections:[
+    {type:'text',title:'What is Valuation?',content:'Every tradeable asset has two prices: Market Price (what the crowd is currently paying) and Intrinsic Value (what it\'s actually worth based on fundamentals). Your entire investment edge comes from finding gaps between these two numbers. Buy when Market Price < Intrinsic Value. Sell/short when Market Price > Intrinsic Value. The market can stay irrational for months — but over years, price always converges to value.'},
+    {type:'chart',title:'P/E Ratio Benchmarks — When is a Stock Cheap or Expensive?',chartId:'pe-chart',chartType:'bar',chartData:{labels:['Deep value (5–10×)','Fair value (10–20×)','Growth premium (20–40×)','Bubble territory (40–100×+)'],datasets:[{label:'P/E Multiple',data:[7.5,15,30,70],backgroundColor:['#7fff6e','#00f5d4','#ffe144','#ff3d78'],borderWidth:0}]},chartOptions:{indexAxis:'y',scales:{x:{min:0,max:90}}}},
+    {type:'keypoints',title:'P/E Ratio — The Quick Shortcut',items:[
+      {icon:'📐',text:'<strong>P/E = Stock Price ÷ Earnings Per Share.</strong> Tells you: how many years of current earnings you\'re paying for. P/E of 15 = paying 15 years of current profits. P/E of 50 = paying 50 years.'},
+      {icon:'⚠️',text:'<strong>Context is everything.</strong> A bank with P/E 8 in Nepal may be cheap vs. its history. A tech startup with P/E 80 might be justified if growing 50%/year. Always compare to: (1) its own historical P/E, (2) industry average, (3) growth rate (use PEG ratio = P/E ÷ growth rate).'},
+      {icon:'🔍',text:'<strong>P/E limitations:</strong> Only uses current earnings. Doesn\'t account for debt, growth, or cash quality. Use P/E to screen (find candidates) then DCF to confirm (deep analysis).'},
+    ]},
+    {type:'formula',label:'From P/E to Full DCF — The Complete Framework',text:'P/E = Price ÷ EPS\nPEG = P/E ÷ EPS Growth Rate%  (PEG < 1 = potentially undervalued)\n\nSimple DCF:\nIntrinsic Value = CF₁/(1+r) + CF₂/(1+r)² + ... + CFₙ/(1+r)ⁿ + TV\nTerminal Value = CFₙ₊₁ ÷ (r − g)\n\nWhere: r = discount rate (your required return)\n       g = terminal growth rate (usually 2–3%)\n       n = projection period (usually 5–10 years)'},
+    {type:'chart',title:'DCF Sensitivity — How Discount Rate Destroys Value',chartId:'dcf-chart',chartType:'bar',chartData:{labels:['5% rate','8% rate','10% rate','12% rate','15% rate','18% rate'],datasets:[{label:'Intrinsic value (Rs. Lakhs)',data:[190,145,120,100,78,62],backgroundColor:'#534AB7',borderWidth:0}]},chartOptions:{scales:{y:{ticks:{callback:v=>v+'L'}}}}},
+    {type:'terms',title:'Valuation Vocabulary',terms:[{n:'Intrinsic value',d:'The true worth of an asset based on future cash generation'},{n:'Margin of safety',d:'Buying at a discount to intrinsic value — Buffett\'s core principle'},{n:'EPS',d:'Earnings Per Share — net profit divided by total shares outstanding'},{n:'EBITDA multiple',d:'Enterprise value ÷ EBITDA — used for comparing companies with different debt levels'},{n:'P/B ratio',d:'Price-to-Book — compares market value to accounting book value'},{n:'Discount rate',d:'Required rate of return used to discount future cash flows'}]},
+    {type:'example',label:'NEPSE Application — Nabil Bank Valuation',text:'Nabil Bank earns approximately Rs.40/share. If the stock trades at Rs.600, P/E = 15×. Historical banking sector P/E in Nepal = 12–18×. Verdict: fairly valued. But if Nabil\'s earnings grow 15%/year and similar banks trade at 20×, a DCF might show intrinsic value of Rs.800 — meaning the stock is 25% undervalued. This was the type of analysis investors who bought at Rs.550 in 2023 were doing while the crowd panicked.'},
+    {type:'practice',label:'Your Practice Tasks',items:['A NEPSE stock trades at Rs.450. EPS = Rs.30. P/E = ? Industry avg P/E = 14. Is it undervalued or overvalued?','A business generates Rs.500,000/year free cash flow, growing 10%/yr for 5 years then 3% forever. Discount rate = 12%. Estimate intrinsic value.','Why does a DCF valuation collapse when you raise the discount rate from 8% to 15%? Explain the mathematical reason using TVM.']}
+  ]
+},
+5:{
+  phase:'Phase 02 · Markets',color:'var(--p2)',
+  title:'Stock Markets — NEPSE, Wall Street & How Prices Move',
+  subtitle:'A stock market is just a regulated auction for company ownership. Understanding what drives prices gives you the edge most participants never develop.',
+  sections:[
+    {type:'text',title:'What a Stock Market Really Is',content:'Strip away all the jargon. A stock market is simply a marketplace where people buy and sell ownership stakes in companies, and prices are set by what buyers and sellers agree on at any given second. When you buy 10 shares of Nabil Bank on NEPSE, you literally own a tiny slice of Nabil Bank. You\'re entitled to a share of its profits (dividends) and its future value growth. The market price at any moment is just the price of the last trade that occurred.'},
+    {type:'chart',title:'NEPSE Bull & Bear Cycles — Market Psychology',chartId:'nepse-chart',chartType:'line',chartData:{labels:['2019','2020','Mar\'20','Late\'20','2021','Peak\'21','2022','2023','Late\'23'],datasets:[{label:'NEPSE Index',data:[1200,1450,960,1500,2800,3198,1600,1250,1900],borderColor:'#00f5d4',fill:true,backgroundColor:'rgba(0,245,212,.06)',tension:0.4,pointRadius:4}]},chartOptions:{scales:{y:{min:800,ticks:{callback:v=>v}}}}},
+    {type:'keypoints',title:'The 4 Phases of Market Cycles',items:[
+      {icon:'🟢',text:'<strong>Accumulation:</strong> Prices bottomed. Smart money (institutions) quietly buying. Public hasn\'t noticed yet. Volume low. Sentiment terrible. THIS is where the money is made — but it takes courage.'},
+      {icon:'🔵',text:'<strong>Mark-up (Bull market):</strong> Prices rising. Public notices. FOMO kicks in. More buyers than sellers. NEPSE went from 1,400 (2019) → 3,200 (2021). Everyone\'s a genius in a bull market.'},
+      {icon:'🟡',text:'<strong>Distribution:</strong> Prices at highs. Smart money selling to the excited public. Volume high but price starts stalling. This is when the taxi driver and your uncle are asking for stock tips.'},
+      {icon:'🔴',text:'<strong>Mark-down (Bear market):</strong> Prices fall. Panic. People who bought at the top hold and hope. Eventually capitulation — forced sellers push prices to fair value or below. NEPSE fell 65% from peak.'},
+    ]},
+    {type:'terms',title:'Stock Market Vocabulary',terms:[{n:'IPO',d:'Initial Public Offering — first time a company sells shares to the public'},{n:'Market cap',d:'Total company value = stock price × total shares outstanding'},{n:'Bull market',d:'Sustained 20%+ rise from recent lows, usually 2–5 years'},{n:'Bear market',d:'Sustained 20%+ fall from recent highs'},{n:'Liquidity',d:'How easily you can buy/sell without significantly moving the price'},{n:'Circuit breaker',d:'Automatic trading halt when price moves too fast (Nepal: ±10% circuit)'},{n:'SEBON',d:'Securities Board of Nepal — the regulator of NEPSE'},{n:'DMAT',d:'Dematerialized account — electronic form of share ownership in Nepal'}]},
+    {type:'chart',title:'NEPSE vs NYSE — Market Composition',chartId:'mkt-compare',chartType:'doughnut',chartData:{labels:['Banking (NEPSE)','Hydro/Utilities','Insurance','Others'],datasets:[{label:'NEPSE Sectors',data:[62,18,12,8],backgroundColor:['#ffe144','#00f5d4','#ff6b35','#888'],borderColor:'rgba(0,0,0,0)'}]}},
+    {type:'example',label:'The 2021 NEPSE Top — Real Story',text:'In 2021, NEPSE hit 3,198. Every Kathmandu tea shop was discussing stocks. Bank employees, students, taxi drivers — all opening DMAT accounts. This is textbook distribution phase. Smart money sold to the excited public at peak. By 2023, NEPSE had fallen to 1,150 — a 64% decline. The same people who bought at the top, sold at the bottom. <strong>Understanding market cycles is worth more than any trading indicator.</strong>'},
+    {type:'practice',label:'Your Practice Tasks',items:['Where do you think NEPSE is in the market cycle right now? Justify using volume, sentiment, and price action.','Calculate: If Nabil Bank has 77 million shares outstanding and trades at Rs.820, what is its market cap in Rs. Crore?','Compare NEPSE\'s 12-month return to S&P 500\'s return. What macro factors explain the difference?']}
+  ]
+},
+6:{
+  phase:'Phase 02 · Markets',color:'var(--p2)',
+  title:'The Forex Market — The Biggest, Most Liquid Arena',
+  subtitle:'$7.5 trillion traded every single day. This is your primary market as a gold and XAU/USD trader — understand its complete structure.',
+  sections:[
+    {type:'text',title:'Why Forex is Your Market',content:'Forex is the global market for buying and selling currencies. Every time a Nepali business imports goods from China, NPR must convert to CNY — that flows through forex. Every time a US investor buys Japanese stocks, USD converts to JPY. XAU/USD — your primary instrument — is technically a commodity/currency pair, but it trades in the forex structure and responds to the exact same forces. Understanding forex IS understanding gold.'},
+    {type:'chart',title:'Forex Market Hierarchy — Where You Sit',chartId:'forex-hier',chartType:'bar',chartData:{labels:['Tier 1: Interbank','Tier 2: Hedge Funds','Tier 3: Retail Brokers','Tier 4: You (currently)'],datasets:[{label:'Daily Volume (USD Billions)',data:[3200,1800,1200,300],backgroundColor:['#ffe144','#00f5d4','#ff6b35','#b14aed'],borderWidth:0}]},chartOptions:{indexAxis:'y'}},
+    {type:'keypoints',title:'The SMC/ICT Foundation — Why Liquidity Sweeps Exist',items:[
+      {icon:'🏦',text:'<strong>Tier 1 banks need liquidity.</strong> To buy $2 billion of gold without moving price against themselves, they can\'t just hit the market. They engineer liquidity — push price to areas where retail stop losses are clustered, collect that liquidity, then reverse.'},
+      {icon:'🎯',text:'<strong>BSL & SSL are pools of resting orders.</strong> When price sweeps a swing high (Buy-Side Liquidity), it\'s triggering breakout buyers\' entries and short-sellers\' stops simultaneously. This gives institutions the volume they need to fill their opposite position.'},
+      {icon:'⏰',text:'<strong>Kill Zones are when institutions are most active.</strong> London Open (1:45–4:45pm NPT): major moves initiated. NY-London overlap (6:45–9:45pm NPT): highest volume, most reliable sweeps. These align with when Tier 1 desks are fully staffed and executing orders.'},
+    ]},
+    {type:'formula',label:'XAU/USD Key Relationships',text:'XAU/USD and DXY (Dollar Index): INVERSE correlation\n  DXY ↑ → XAU/USD ↓ (gold falls when dollar strengthens)\n  DXY ↓ → XAU/USD ↑ (gold rises when dollar weakens)\n\nXAU/USD and Real Yields (10yr TIPS):\n  Real yield ↑ → Gold ↓ (gold has no yield, so it loses appeal)\n  Real yield ↓ → Gold ↑ (gold looks attractive vs negative real rates)\n\nXAU/USD and Risk Sentiment:\n  Risk-off (crisis) → Gold surges (safe haven)\n  Risk-on (bull market) → Gold underperforms vs equities'},
+    {type:'terms',title:'Forex & XAU/USD Vocabulary',terms:[{n:'Pip',d:'Smallest standard price movement — $0.10 per oz for gold'},{n:'Spread',d:'Difference between buy (ask) and sell (bid) price — broker\'s cut'},{n:'Lot size',d:'Standard (100K units), Mini (10K), Micro (1K)'},{n:'Leverage',d:'Borrowed capital — 1:100 means Rs.10K controls Rs.1M'},{n:'MSS',d:'Market Structure Shift — LTF breaks opposite structure after liquidity sweep'},{n:'FVG',d:'Fair Value Gap — price imbalance between candle 1 high and candle 3 low'},{n:'DXY',d:'US Dollar Index — weighted against EUR, GBP, JPY, CHF, CAD, SEK'}]},
+    {type:'example',label:'The SMC Trade Setup Step-by-Step',text:'1. <strong>Top-down analysis:</strong> Weekly is bullish (price above key structure). Daily shows DOL (draw on liquidity) at previous highs. <br>2. <strong>Kill zone:</strong> London open at 1:45pm NPT. <br>3. <strong>Liquidity sweep:</strong> Price dips below 4H swing low (SSL), sweeping stops of long positions. <br>4. <strong>Displacement:</strong> Strong bullish candle reclaims the swing low — shows institutional intent. <br>5. <strong>MSS on LTF:</strong> 5-min breaks prior 5-min high — confirms buyer control. <br>6. <strong>FVG retest:</strong> Price retraces into the imbalance left by the displacement. Enter here. Stop below the sweep. Target: previous highs (BSL).'},
+    {type:'practice',label:'Your Practice Tasks',items:['Check DXY, US 10-year yield, and XAU/USD at the same time this week. Are they moving as the correlations predict?','Identify the last major liquidity sweep on XAU/USD 4H chart. Was there an MSS and FVG after it? Did price reach the target?','Calculate your position size: Account = $5,000. Risk = 1%. Stop loss = $18 per oz. How many oz can you trade?']}
+  ]
+},
+7:{
+  phase:'Phase 02 · Markets',color:'var(--p2)',
+  title:'Bonds & Interest Rates — The Puppet Masters of All Markets',
+  subtitle:'Most traders ignore bonds. Elite traders watch bonds first. The bond market is 3× bigger than stocks and controls the cost of money for everything.',
+  sections:[
+    {type:'text',title:'Why Bond Traders Rule the World',content:'The bond market is $130 trillion in size — roughly 3× the global stock market. It sets the "risk-free rate" that every other asset on earth is priced against. When bond yields move, EVERYTHING moves: stocks, gold, forex, real estate, crypto. The famous quote "Don\'t fight the Fed" is really "don\'t fight the bond market." Bill Gross (the Bond King) ran the world\'s largest bond fund for decades and was considered more powerful than most governments.'},
+    {type:'chart',title:'The Inverse Relationship — Bond Price vs Yield',chartId:'bond-chart',chartType:'line',chartData:{labels:['Yr1','Yr2','Yr3','Yr4','Yr5','Yr6','Yr7','Yr8'],datasets:[{label:'Bond Price (Rs.)',data:[100,96,92,88,84,88,94,100],borderColor:'#ffe144',fill:false,tension:0.4,pointRadius:4},{label:'Bond Yield (%)',data:[7,7.4,7.9,8.5,9.2,8.5,7.6,7],borderColor:'#ff3d78',fill:false,tension:0.4,pointRadius:4}]},chartOptions:{scales:{y:{min:80}}}},
+    {type:'keypoints',title:'Core Bond Concepts',items:[
+      {icon:'📜',text:'<strong>A bond is a loan you make to a government or company.</strong> In return, they pay you a fixed coupon (interest) annually and return your principal at maturity. Nepal government T-Bills, US Treasuries, corporate debentures — all bonds.'},
+      {icon:'⚖️',text:'<strong>Price and yield always move opposite.</strong> You buy a bond for Rs.100,000 at 7% yield. Rates rise to 9%. New bonds pay 9%, so your old 7% bond is worth less (nobody wants it at Rs.100,000 anymore). Price falls to ~Rs.80,000. Yield rises to 8.75%. ALWAYS inverse.'},
+      {icon:'📉',text:'<strong>Inverted yield curve = recession warning.</strong> Normally short-term rates < long-term rates (people demand more return for longer commitments). When short rates EXCEED long rates, banks stop lending profitably → credit dries up → recession follows. This has predicted EVERY US recession since 1955.'},
+    ]},
+    {type:'chart',title:'Rate Hike Impact — Which Assets Win and Lose',chartId:'rate-impact-chart',chartType:'bar',chartData:{labels:['USD','Short Bonds','Real Estate','Growth Stocks','Gold (short-term)','EM Currencies'],datasets:[{label:'Direction during rate hike (%)',data:[8,-5,-15,-30,-10,-20],backgroundColor:function(ctx){return ctx.raw>=0?'#7fff6e':'#ff3d78'},borderWidth:0}]},chartOptions:{scales:{y:{ticks:{callback:v=>v>0?'+'+v+'%':v+'%'}}}}},
+    {type:'formula',label:'Bond Math & The Yield Curve',text:'Bond Yield ≈ Annual Coupon ÷ Bond Price\n\nWhen Price ↓, Yield ↑ (inverse — never forget this)\n\nYield Curve Shapes:\n  Normal (upward): Short rates < Long rates → healthy economy\n  Flat: Short ≈ Long → transition, uncertainty\n  Inverted: Short > Long → RECESSION WARNING\n\nReal Yield = Nominal Yield − Inflation Rate\n  Real yield ↑ → Gold falls (gold\'s worst enemy)\n  Real yield ↓ or negative → Gold surges'},
+    {type:'terms',title:'Bond & Rate Vocabulary',terms:[{n:'Coupon',d:'Fixed interest payment on the bond (e.g., 7% of face value annually)'},{n:'Maturity',d:'When the bond expires and principal is returned'},{n:'Face value',d:'The original amount of the bond (also returned at maturity)'},{n:'Yield to maturity',d:'Total annualized return if you hold the bond until it matures'},{n:'Duration',d:'How sensitive a bond\'s price is to rate changes — longer = more sensitive'},{n:'FOMC',d:'Federal Open Market Committee — the Fed committee that sets US rates'}]},
+    {type:'practice',label:'Your Practice Tasks',items:['You buy a bond for Rs.100,000 paying Rs.7,000/yr (7% coupon). If rates rise and the price falls to Rs.85,000, what is the new yield?','Draw a yield curve for Nepal using NRB\'s published T-Bill rates at different maturities. Is it normal or inverted?','Next FOMC meeting: predict whether it will be a hike, hold, or cut — and explain how your XAU/USD position should be positioned.']}
+  ]
+},
+8:{
+  phase:'Phase 03 · Macroeconomics',color:'var(--p3)',
+  title:'Macroeconomics — GDP, Inflation & Unemployment',
+  subtitle:'The three numbers that drive all central bank decisions, which drive all market moves. Elite traders watch these more carefully than any chart pattern.',
+  sections:[
+    {type:'text',title:'Why Macroeconomics is the Highest Skill',content:'Every market move you\'ll ever see is ultimately driven by one of three macro forces: economic growth (GDP), price stability (inflation), or employment (unemployment). Central banks respond to these three numbers. Markets then price in what central banks will do next. Your chart patterns are just the visible footprint of institutional participants repositioning based on macro data. Trading without understanding macro is like flying blind.'},
+    {type:'chart',title:'The Macro Cycle — How GDP and Inflation Drive Policy',chartId:'macro-cycle',chartType:'line',chartData:{labels:['Q1','Q2','Q3','Q4','Q5','Q6','Q7','Q8','Q9','Q10','Q11','Q12'],datasets:[{label:'GDP Growth %',data:[2,2.5,3,3.8,4.5,4.2,3,1.5,0.2,-0.8,-0.3,1.2],borderColor:'#00f5d4',fill:false,tension:0.4,pointRadius:3},{label:'Inflation %',data:[2,2.2,2.5,3,4,5,4.8,3.5,2.8,2,1.8,2],borderColor:'#ff6b35',fill:false,tension:0.4,pointRadius:3},{label:'Policy Rate %',data:[3,3,3.25,3.5,4,5.25,5.25,5.25,5,4.5,4,3.5],borderColor:'#ffe144',fill:false,tension:0.4,pointRadius:3}]}},
+    {type:'keypoints',title:'The Three Macro Pillars',items:[
+      {icon:'📦',text:'<strong>GDP (Gross Domestic Product):</strong> Total value of everything produced in a country in a year. Formula: C + I + G + (X−M). Growth above ~3% = economy running hot. Below 0% for 2 quarters = recession (technical definition). US GDP = $28 trillion. Nepal = ~$45 billion. One is 622× the other — which is why the Fed matters more to gold than NRB does.'},
+      {icon:'🔥',text:'<strong>Inflation (CPI):</strong> Rate at which prices rise. Target = ~2% globally. Nepal regularly runs 6–10% because it imports oil (priced in USD) and food. When USD strengthens (Fed hikes), Nepal\'s import costs rise automatically — even if NRB does nothing. This is the imported inflation channel. High inflation → gold is your best friend (real assets protect purchasing power).'},
+      {icon:'👷',text:'<strong>Unemployment:</strong> % of people who want to work but can\'t find jobs. Natural rate = 4–5%. Below 4% = economy overheating → wage inflation → price inflation → central bank must hike. The Phillips Curve describes this inverse relationship between unemployment and inflation — it\'s the core of monetary policy thinking.'},
+    ]},
+    {type:'chart',title:'Nepal CPI Components — What Drives Our Inflation',chartId:'nepal-cpi',chartType:'doughnut',chartData:{labels:['Food & Beverages','Housing','Transport/Fuel','Clothing','Healthcare','Others'],datasets:[{data:[46,13,10,8,7,16],backgroundColor:['#ffe144','#00f5d4','#ff6b35','#b14aed','#ff3d78','#888'],borderColor:'rgba(0,0,0,0)'}]}},
+    {type:'formula',label:'Key Macro Formulas & Relationships',text:'GDP = C (Consumption) + I (Investment) + G (Govt Spending) + (X−M)\n\nGDP Growth Rate = (GDP_now − GDP_last) ÷ GDP_last × 100\n\nInflation (CPI) = (CPI_now − CPI_last) ÷ CPI_last × 100\n\nReal GDP Growth = Nominal GDP Growth − Inflation\n\nPhillips Curve (simplified):\n  Low unemployment → Rising inflation → Rate hikes\n  High unemployment → Falling inflation → Rate cuts'},
+    {type:'terms',title:'Macro Vocabulary',terms:[{n:'CPI',d:'Consumer Price Index — tracks price changes of a basket of common goods'},{n:'Core CPI',d:'CPI excluding food and energy (less volatile — Fed focuses on this)'},{n:'NFP',d:'Non-Farm Payrolls — monthly US jobs report, massive market mover'},{n:'Stagflation',d:'High inflation + high unemployment — the worst macro scenario'},{n:'Leading indicator',d:'Data that predicts future economic activity (e.g., PMI, housing starts)'},{n:'Lagging indicator',d:'Data that confirms what happened (e.g., unemployment rate, CPI)'}]},
+    {type:'practice',label:'Your Practice Tasks',items:['Nepal\'s GDP growth falls from 5% to 2%. What likely happens to NEPSE? Trace the logic step by step.','US CPI prints 3.5% when the market expected 3.2%. What happens to DXY, gold, and bonds in the next 30 minutes?','Find NRB\'s latest monetary policy review. What is their current policy rate and what is their inflation target?']}
+  ]
+},
+9:{
+  phase:'Phase 03 · Macroeconomics',color:'var(--p3)',
+  title:'Central Banks — The Most Powerful Institutions on Earth',
+  subtitle:'Central banks control the price of money itself. One speech by Jerome Powell moves trillions of dollars in seconds. Here\'s how they do it.',
+  sections:[
+    {type:'text',title:'What Central Banks Actually Control',content:'Most people think banks are just places to save money. Central banks are something completely different. They don\'t serve individuals — they serve the entire economy. The Federal Reserve, European Central Bank, and Nepal Rastra Bank all have the same core dual mandate: keep prices stable (inflation target ~2%) while supporting maximum employment. The tension between these two goals drives every major market move you\'ll ever see.'},
+    {type:'chart',title:'Fed Funds Rate History — 40 Years of Monetary Policy',chartId:'fed-rate-chart',chartType:'line',chartData:{labels:['1984','1987','1990','1993','1996','1999','2002','2005','2008','2011','2014','2017','2020','2022','2024'],datasets:[{label:'Fed Funds Rate %',data:[11.5,7.3,8.1,3,5.5,5.5,1.75,4.25,0.25,0.1,0.1,1.5,0.08,4.5,5.25],borderColor:'#ff6b35',fill:true,backgroundColor:'rgba(255,107,53,.06)',tension:0.3,pointRadius:4}]},chartOptions:{scales:{y:{min:0,ticks:{callback:v=>v+'%'}}}}},
+    {type:'keypoints',title:'The Central Bank\'s 4 Weapons',items:[
+      {icon:'🔧',text:'<strong>Interest Rate Policy (the main weapon):</strong> Sets the benchmark rate banks charge each other. Everything else — mortgages, car loans, business credit — is priced above this. Nepal\'s NRB policy rate directly controls the cost of ALL lending in the country.'},
+      {icon:'💰',text:'<strong>Quantitative Easing / Tightening (QE/QT):</strong> The central bank buys government bonds (QE = money creation = "printing") or sells bonds back (QT = money destruction). QE inflates asset prices. QT drains liquidity and deflates them. The Fed\'s $9 trillion balance sheet from 2020 QE pushed every asset to bubble levels.'},
+      {icon:'🏦',text:'<strong>Reserve Requirements:</strong> How much cash banks must hold vs. lend. Lower reserve = banks can lend more = more money circulates. This is Nepal\'s SLR (Statutory Liquidity Ratio) — NRB can loosen or tighten credit availability with one policy change.'},
+      {icon:'🗣️',text:'<strong>Forward Guidance (words as weapons):</strong> Simply communicating future intentions. When Powell says "rates will stay higher for longer," bond markets immediately price it in without a single rate change happening. Words literally move trillions. This is why FOMC press conferences cause the biggest volatility spikes.'},
+    ]},
+    {type:'formula',label:'Fed-Speak Decoder — The Critical Translations',text:'"Inflation remains elevated"       → Not cutting anytime soon → Gold falls\n"Data dependent"                   → We have no idea → Volatility spikes  \n"Remaining restrictive"            → Staying high → USD strengthens\n"Considering appropriate adjustments" → Cut is coming → Gold rallies\n"Ongoing commitment to 2% target"  → Ready to hike if needed → Bearish\n"Soft landing achieved"            → We nailed it → Risk-on, gold sideways\n"Financial conditions have tightened" → Mission accomplished → Cut hint'},
+    {type:'terms',title:'Central Bank Vocabulary',terms:[{n:'FOMC',d:'Federal Open Market Committee — sets US rates 8 times per year'},{n:'Hawkish',d:'Central bank leaning toward rate hikes to fight inflation'},{n:'Dovish',d:'Central bank leaning toward rate cuts to support growth'},{n:'QE',d:'Quantitative Easing — buying bonds to inject money into system'},{n:'QT',d:'Quantitative Tightening — selling bonds to drain liquidity'},{n:'NRB SLR',d:'Nepal\'s Statutory Liquidity Ratio — minimum liquid assets banks must hold'}]},
+    {type:'example',label:'NRB Policy Decision — Nepal Chain Reaction',text:'NRB raises policy rate from 5% to 7%. Banks must pay more to borrow from NRB, so they raise lending rates to 12–13%. A manufacturing company that planned to borrow Rs.50M at 10% now faces 13% — the interest burden jumped 30%. They cancel the expansion. Employees don\'t get hired. GDP growth slows. NEPSE manufacturing stocks fall. Meanwhile, the NRB expected this — their goal was to cool 9% inflation back to 6%. <strong>One NRB decision → affects every corner of Nepal\'s economy.</strong>'},
+    {type:'practice',label:'Your Practice Tasks',items:['Read the NRB\'s latest monetary policy statement. Identify: current policy rate, inflation forecast, and tone (hawkish/dovish)','On the next FOMC meeting date: watch the first 30 minutes after the announcement. Track DXY, XAU/USD, and S&P 500. Record what happened.','Explain in one paragraph why Nepal\'s NRB cannot set interest rates completely independently from the US Federal Reserve.']}
+  ]
+},
+10:{
+  phase:'Phase 04 · Business',color:'var(--p4)',
+  title:'Debt vs Equity & Capital Structure',
+  subtitle:'The most fundamental corporate finance decision. Every company — from a Thamel restaurant to Apple — makes this tradeoff constantly.',
+  sections:[
+    {type:'text',title:'The Core Question Every Business Faces',content:'You want to expand Bishal Trades web agency. You need Rs.2,000,000. Two choices: (A) Borrow from a bank at 12% interest — you repay it but keep 100% ownership. (B) Find an investor who gives Rs.2,000,000 for 30% of your company — no repayment, but they share your profits forever. This debt vs equity tradeoff is the most fundamental decision in all of corporate finance. The optimal mix creates the lowest cost of capital (WACC), which maximizes company value.'},
+    {type:'chart',title:'WACC — The Cost of Capital at Different Debt/Equity Mixes',chartId:'wacc-chart',chartType:'line',chartData:{labels:['0% debt','20%','40%','60% (optimal)','80%','100%'],datasets:[{label:'WACC %',data:[15,13.5,12.2,11.5,12.8,16],borderColor:'#b14aed',fill:false,tension:0.4,pointRadius:5,pointBackgroundColor:'#b14aed'},{label:'Cost of Equity %',data:[15,15.5,16,17.5,21,32],borderColor:'#ffe144',fill:false,tension:0.4,pointRadius:3},{label:'Cost of Debt (after tax) %',data:[8,8,8,8,10,14],borderColor:'#00f5d4',fill:false,tension:0.4,pointRadius:3}]},chartOptions:{scales:{y:{min:6,ticks:{callback:v=>v+'%'}}}}},
+    {type:'keypoints',title:'Deep Dive — Debt vs Equity Tradeoffs',items:[
+      {icon:'🏦',text:'<strong>Why debt is cheaper:</strong> Interest is tax-deductible (reduces taxable profit). Debt holders have first claim on assets in bankruptcy. Less risky for lenders → lower cost. But: debt creates fixed obligations — you must pay interest regardless of whether you profit.'},
+      {icon:'📈',text:'<strong>Why equity is more expensive:</strong> Shareholders bear the highest risk (last to be paid in bankruptcy). They demand higher expected returns (15–20%+) vs. debt holders (8–12%). But: no repayment obligation — equity disappears with the business in bad times.'},
+      {icon:'⚡',text:'<strong>The leverage effect:</strong> Nabil Bank example. Deposits (Rs.140B, 6% cost) + Equity (Rs.15B, 15% cost). WACC ≈ 7.5%. If Nabil earns 12% on loans, the 4.5% spread × Rs.140B in loans = Rs.6.3B annual profit on Rs.15B equity = 42% ROE. That\'s the power of financial leverage — and why banks can be incredibly profitable while lending at seemingly modest rates.'},
+    ]},
+    {type:'formula',label:'WACC — The Universal Cost of Capital Formula',text:'WACC = (E/V × Ke) + (D/V × Kd × (1 − Tax Rate))\n\nWhere:\n  E = Market value of equity\n  D = Market value of debt  \n  V = E + D (total capital)\n  Ke = Cost of equity (use CAPM: Rf + β × (Rm − Rf))\n  Kd = Cost of debt (interest rate)\n  Tax Rate = corporate tax rate\n\nValue Creation Test:\n  ROIC > WACC → Company creates value for every rupee invested\n  ROIC < WACC → Company destroys value (even if reporting "profit")'},
+    {type:'chart',title:'ROIC vs WACC — Value Creation by Sector (Nepal approximation)',chartId:'roic-chart',chartType:'bar',chartData:{labels:['Banking','Hydropower','Insurance','Manufacturing','IT Services'],datasets:[{label:'ROIC %',data:[14,9,12,7,22],backgroundColor:'#00f5d4',borderWidth:0},{label:'WACC %',data:[11,10,11,10,13],backgroundColor:'rgba(255,61,120,.4)',borderWidth:0}]},chartOptions:{scales:{y:{ticks:{callback:v=>v+'%'}}}}},
+    {type:'terms',title:'Capital Structure Vocabulary',terms:[{n:'WACC',d:'Weighted Average Cost of Capital — minimum return company must earn'},{n:'ROIC',d:'Return on Invested Capital — actual return generated on capital deployed'},{n:'Leverage',d:'Using borrowed money to amplify potential returns (and risks)'},{n:'Debt covenant',d:'Restrictions placed by lenders on how company uses borrowed money'},{n:'Capital structure',d:'The mix of debt and equity a company uses to finance its operations'},{n:'Debenture',d:'Unsecured corporate bond — common in Nepal for company fundraising'}]},
+    {type:'practice',label:'Your Practice Tasks',items:['Bishal Trades web agency: Rs.1M equity (15% required return), Rs.500K bank loan (11% rate, 25% tax). Calculate WACC.','If the web agency earns Rs.300K profit on Rs.1.5M capital, is it creating or destroying value? (ROIC vs WACC)','Research: What is the typical debt-to-equity ratio of Nepali banks? Why is it so much higher than non-financial companies?']}
+  ]
+},
+11:{
+  phase:'Phase 04 · Business',color:'var(--p4)',
+  title:'How Companies Actually Make Money — Business Models',
+  subtitle:'The 8 archetypes that cover 95% of all businesses. Understanding these lets you instantly see the profit engine of any company.',
+  sections:[
+    {type:'text',title:'The Business Model Question',content:'A business model answers one question with brutal simplicity: How does this company make more money than it spends? Every business ever built is a variation of: acquire customers cheaply → deliver value → extract revenue → keep costs lower than revenue. The magic is in HOW each business does each step differently. Understanding business models makes you better at investing, trading, and running your own company simultaneously.'},
+    {type:'chart',title:'Unit Economics — LTV vs CAC by Industry',chartId:'ltv-chart',chartType:'bar',chartData:{labels:['SaaS','Banking','E-commerce','Consulting','Restaurant','Advertising'],datasets:[{label:'LTV:CAC Ratio',data:[10,12,3.5,8,2.5,7],backgroundColor:['#ffe144','#00f5d4','#ff6b35','#b14aed','#ff3d78','#7fff6e'],borderWidth:0}]},chartOptions:{scales:{y:{min:0,ticks:{callback:v=>v+'×'}}}}},
+    {type:'keypoints',title:'The 8 Core Business Model Archetypes',items:[
+      {icon:'🔄',text:'<strong>Subscription:</strong> Recurring monthly/annual fee. Netflix, Spotify, SaaS tools. Key metric: Monthly Recurring Revenue (MRR) and churn rate. Low churn = compounding revenue. One new customer at Rs.5,000/mo retained for 36 months = Rs.180,000 lifetime value.'},
+      {icon:'🏪',text:'<strong>Marketplace/Platform:</strong> Connect buyers and sellers, take a cut of every transaction. Amazon, Uber, Daraz.com.np. Own no inventory. Key metric: GMV × take rate. Winner-take-all dynamics.'},
+      {icon:'📢',text:'<strong>Advertising:</strong> Product is free to users, attention sold to advertisers. Google, Facebook, media companies. Key metric: ARPU (average revenue per user). Scale of users = scale of revenue.'},
+      {icon:'🏦',text:'<strong>Lending/Spread:</strong> Borrow cheap (deposits at 5–6%), lend expensive (loans at 11–13%), keep the spread. Key metric: Net Interest Margin (NIM). Nabil Bank earns Rs.6B+ profit this way.'},
+      {icon:'🪒',text:'<strong>Razor & Blades:</strong> Sell the platform cheap, profit on consumables. HP printers + ink. Gillette razors + blades. Once customer is locked in, switching is painful. High LTV from repeat purchases.'},
+      {icon:'♾️',text:'<strong>Flywheel/Network Effect:</strong> More users → more value → more users. Amazon: more buyers → more sellers → more selection → lower prices → more buyers. Once spinning, nearly unstoppable. This is what Bishal Trades should aim for.'},
+    ]},
+    {type:'formula',label:'The Unit Economics Framework — The Test Every Business Must Pass',text:'LTV (Lifetime Value) = Avg Monthly Revenue × Avg Customer Lifespan (months)\n   OR = (Revenue Per Customer × Gross Margin %) ÷ Monthly Churn Rate\n\nCAC (Customer Acquisition Cost) = Total Sales & Marketing Spend ÷ New Customers\n\nPayback Period = CAC ÷ Monthly Gross Profit Per Customer\n\nThe Rules:\n  LTV:CAC ≥ 3:1     → Business is healthy\n  LTV:CAC ≥ 5:1     → Excellent — scale aggressively\n  Payback ≤ 12 months → Business can self-fund growth\n  LTV:CAC < 2:1     → WARNING — losing money on each customer at scale'},
+    {type:'example',label:'Bishal Trades Web Agency — Business Model Analysis',text:'Current state: Service business. CAC = ~Rs.5,000 (networking, portfolio). LTV = Rs.90,000 (Rs.30,000/yr × 3yr avg retention). LTV:CAC = 18:1. Excellent. BUT: Revenue = labor hours × rate. Not scalable beyond your personal capacity.\n<br><br><strong>Evolution path:</strong> (1) Productize → fixed-price packages at Rs.25K/50K/100K. (2) Retainer model → Rs.8,000/mo maintenance contracts = recurring revenue. (3) Hire 1 designer → Rs.18K/mo salary, they handle Rs.60K/mo in work = 3.3× leverage. (4) Portfolio as content → rank on Google for "web design Kathmandu" → inbound CAC drops to Rs.0.'},
+    {type:'practice',label:'Your Practice Tasks',items:['Categorize these businesses by model: Nabil Bank, Ncell, Daraz, NEPSE, Himalayan Times, a Kathmandu law firm.','Calculate Bishal Trades\' LTV:CAC and payback period using your actual numbers. Is it above 3:1?','Design a simple flywheel for Bishal Trades. What is the self-reinforcing loop that makes growth accelerate growth?']}
+  ]
+},
+12:{
+  phase:'Phase 05 · Advanced Edge',color:'var(--p5)',
+  title:'Risk Management — The Science of Surviving Markets',
+  subtitle:'The primary job of a professional trader is not to make money. It is to not lose money. Profits follow automatically from not losing.',
+  sections:[
+    {type:'text',title:'The Most Important Lesson in Trading',content:'Studies consistently show that 70–80% of retail traders lose money. The reason is almost never bad analysis. It\'s almost always one of three things: position sizing too large, no stop loss discipline, or revenge trading after losses. All three are risk management failures. Here\'s the brutal asymmetry: a 50% drawdown requires a 100% gain just to break even. A 75% drawdown requires a 300% gain. This asymmetry is why professionals treat drawdown prevention as more important than return maximization.'},
+    {type:'chart',title:'Drawdown Recovery — The Mathematical Prison',chartId:'dd-chart',chartType:'bar',chartData:{labels:['−10% loss','−20% loss','−30% loss','−50% loss','−75% loss','−90% loss'],datasets:[{label:'Gain needed to recover',data:[11,25,43,100,300,900],backgroundColor:['#7fff6e','#7fff6e','#ffe144','#ff6b35','#ff3d78','#b14aed'],borderWidth:0}]},chartOptions:{indexAxis:'y',scales:{x:{ticks:{callback:v=>'+'+v+'%'}}}}},
+    {type:'keypoints',title:'The Six Laws of Professional Risk Management',items:[
+      {icon:'1️⃣',text:'<strong>Never risk more than 1–2% per trade.</strong> After 10 consecutive losses (which happen to every trader), you\'ve lost 10–20% — painful but survivable. At 5% risk per trade, 10 losses = 50% drawdown = mathematical prison.'},
+      {icon:'2️⃣',text:'<strong>Stop loss is set by market structure, not your wallet.</strong> The correct stop is above the structural level that invalidates your thesis (liquidity sweep level, key support). If that stop creates too large a position at 1% risk — reduce SIZE, not the stop.'},
+      {icon:'3️⃣',text:'<strong>Never move a stop loss against your position.</strong> This is how small losses become account-killers. The stop is your insurance policy. Moving it backward is removing the airbag while driving.'},
+      {icon:'4️⃣',text:'<strong>Scale out at targets.</strong> Take 50–70% off at TP1. Move stop to breakeven. Let the rest run to TP2. This structure means the trade cannot lose after TP1 is hit — mathematically eliminating the possibility of giving back a winner.'},
+      {icon:'5️⃣',text:'<strong>The 3% daily drawdown rule.</strong> If you lose 3% of account in a single day — STOP. Go for a walk. Come back tomorrow. Every bad trading day can be recovered from. A spiral of revenge trades cannot.'},
+      {icon:'6️⃣',text:'<strong>Correlation kills.</strong> Long gold AND long silver AND long AUD/USD = three trades that all express "USD weakness." Your effective risk is 3× what you calculated. Know your correlations — they compound your exposure silently.'},
+    ]},
+    {type:'formula',label:'Position Sizing — The Most Important Trading Calculation',text:'Position Size = Dollar Risk ÷ (Stop Loss in $ per unit)\n\nStep 1: Dollar risk = Account Balance × Risk%\n  (e.g., $10,000 × 1% = $100 max risk per trade)\n\nStep 2: Stop loss = distance to structural invalidation\n  (e.g., $18 per oz for XAU/USD setup)\n\nStep 3: Position size = $100 ÷ $18 = 5.56 oz\n  (= 0.0556 standard lots)\n\nKelly Criterion (optimal sizing with known edge):\n  Kelly% = Win Rate − (Loss Rate ÷ Win/Loss Ratio)\n  Half-Kelly in practice for lower variance'},
+    {type:'chart',title:'Risk Per Trade vs Consecutive Loss Impact',chartId:'risk-per-trade',chartType:'bar',chartData:{labels:['0.5% risk','1% risk','2% risk','3% risk','5% risk'],datasets:[{label:'Account remaining after 10 consecutive losses',data:[95.1,90.4,81.7,73.7,59.9],backgroundColor:['#7fff6e','#00f5d4','#ffe144','#ff6b35','#ff3d78'],borderWidth:0}]},chartOptions:{scales:{y:{min:50,ticks:{callback:v=>v+'%'}}}}},
+    {type:'example',label:'Expectancy — Does Your Strategy Actually Have Edge?',text:'Strategy A: 45% win rate, 2R average win, 1R average loss\nExpectancy = (0.45 × 2R) − (0.55 × 1R) = 0.9 − 0.55 = <strong>+0.35R per trade</strong>\nOn 20 trades/month at $200 risk: Expected monthly gain = $1,400\n<br><br>Strategy B: 65% win rate, 0.8R win, 1R loss\nExpectancy = (0.65 × 0.8R) − (0.35 × 1R) = 0.52 − 0.35 = <strong>+0.17R per trade</strong>\nBoth profitable — but Strategy A has DOUBLE the edge despite winning less often.'},
+    {type:'practice',label:'Your Practice Tasks',items:['Calculate: Account = Rs.200,000, risk = 1%, stop = Rs.800 per lot. What is your position size?','Track your last 20 trades: calculate your actual win rate, average win, average loss, and expectancy. Is it positive?','What is the maximum consecutive losing streak you could expect with a 45% win rate? (Use probability: (0.55)^n × 100 = probability of n losses in a row)']}
+  ]
+},
+13:{
+  phase:'Phase 05 · Advanced Edge',color:'var(--p5)',
+  title:'Probability Thinking — The Quantitative Edge',
+  subtitle:'Every market decision is a probabilistic bet. The trader who thinks in probabilities will systematically outperform the one who thinks in predictions.',
+  sections:[
+    {type:'text',title:'The Fundamental Mindset Shift',content:'Amateur traders think: "This trade will go up." Professional traders think: "Based on my edge, this setup has approximately a 55% probability of reaching TP1 before hitting my stop. Over 100 such setups, I expect to profit +0.4R per trade." The amateur is attached to the outcome of each trade. The professional is attached only to the process — knowing that if they execute correctly on high-probability setups, the law of large numbers guarantees profit over time.'},
+    {type:'chart',title:'Monte Carlo — Same Strategy, Different Luck (20 Simulated Traders)',chartId:'mc-chart',chartType:'line',chartData:{labels:['0','25','50','75','100','125','150','175','200'],datasets:[
+      {data:[10000,11200,12100,13400,14800,16500,17200,18900,20100],borderColor:'#ffe144',fill:false,tension:0.4,pointRadius:0,borderWidth:1.5},
+      {data:[10000,9800,10800,11500,12800,13200,14800,16200,17500],borderColor:'#00f5d4',fill:false,tension:0.4,pointRadius:0,borderWidth:1.5},
+      {data:[10000,10500,9800,10200,11800,13500,14200,15800,17200],borderColor:'#ff6b35',fill:false,tension:0.4,pointRadius:0,borderWidth:1.5},
+      {data:[10000,11000,12200,11500,13200,15000,16800,18200,19800],borderColor:'#b14aed',fill:false,tension:0.4,pointRadius:0,borderWidth:1.5},
+      {data:[10000,9500,8800,9800,10800,11500,12800,14200,15600],borderColor:'#ff3d78',fill:false,tension:0.4,pointRadius:0,borderWidth:1.5}
+    ]},chartOptions:{scales:{y:{ticks:{callback:v=>'Rs.'+Math.round(v/1000)+'K'}}}}},
+    {type:'keypoints',title:'Key Probability Concepts for Traders',items:[
+      {icon:'🎲',text:'<strong>Expectancy is everything.</strong> E = (Win% × Avg Win) − (Loss% × Avg Loss). Positive expectancy + consistent execution = mathematical certainty of profit over enough trades. Negative expectancy = mathematical certainty of ruin, regardless of position sizing.'},
+      {icon:'🔔',text:'<strong>Fat tails are real and dangerous.</strong> Normal distribution models predict extreme moves (like 2020 COVID crash or 2008 crisis) should occur once every 25,000 years. They happen every decade. Real market returns have "fat tails" — size your positions assuming the worst is always possible.'},
+      {icon:'🧠',text:'<strong>Bayesian updating is your competitive edge.</strong> Start with a prior belief based on your setup. New evidence arrives (price sweeps more aggressively, DXY breaks a key level). Update your confidence up or down accordingly. Non-Bayesian traders stick to their original bias and blow up. Bayesian traders adapt in real time.'},
+      {icon:'🎰',text:'<strong>Gambler\'s fallacy kills accounts.</strong> After 5 losing trades, many traders think "I\'m due for a win." Wrong. If your win rate is 45%, your probability of winning trade #6 after 5 losses is STILL exactly 45%. The market has no memory of your account balance.'},
+    ]},
+    {type:'formula',label:'The Complete Probability Toolkit for Traders',text:'Expectancy = (Win% × Avg Win $) − (Loss% × Avg Loss $)\nExpectancy per R = (Win% × RR) − Loss%\n\nBreakeven win rate = Loss / (Win + Loss)\n  At 2:1 RR → need only 33.3% to break even\n  At 1:1 RR → need 50% to break even\n  At 3:1 RR → need only 25% to break even\n\nMax expected losing streak (probability > 1% of occurring):\n  n = log(0.01) / log(1 - Win Rate)\n  At 45% WR → expect streak of ~7 losers in 100 trades\n\nKelly Criterion = Win% − (Loss% ÷ RR)'},
+    {type:'terms',title:'Probability & Statistics Vocabulary',terms:[{n:'Standard deviation (σ)',d:'How much values typically vary from the average — volatility in markets'},{n:'Variance',d:'Standard deviation squared — measures the spread of outcomes'},{n:'Skew',d:'Asymmetry in return distribution — positive skew = rare big wins'},{n:'Kurtosis',d:'How fat the tails are — high kurtosis = more extreme events'},{n:'Confidence interval',d:'Range within which the true value falls with a given probability'},{n:'P-value',d:'Probability that your backtest results are due to random chance'}]},
+    {type:'practice',label:'Your Practice Tasks',items:['Your last 50 trades: 23 wins averaging +1.8R, 27 losses at −1R. Calculate expectancy. Is this strategy profitable over 200 trades?','With a 45% win rate, what is the probability of a 7-loss streak in 100 trades? (0.55^7 × C(100,7) approximation)','Look at your XAU/USD trade from this week. What was your prior confidence? Did any new evidence arrive that should have changed it? Did you update your position accordingly?']}
+  ]
+},
+14:{
+  phase:'Phase 05 · Advanced Edge',color:'var(--p5)',
+  title:'Introduction to Algorithmic Trading',
+  subtitle:'Your SMC strategy is already a formalized ruleset. It\'s one technical step away from full automation. Here\'s the complete architecture.',
+  sections:[
+    {type:'text',title:'What Algorithmic Trading Really Is',content:'An algorithm is simply a set of rules. Algorithmic trading means encoding your trading rules into a computer program that executes them automatically — faster, more consistently, and without emotion than any human. You don\'t need to be a quant at Renaissance Technologies to use algorithms. Your existing Pine Script indicator is already Level 2 algorithmic. The goal is to progress to Level 3: fully automated execution.'},
+    {type:'chart',title:'Algorithmic vs Manual Trading — Performance Advantages',chartId:'algo-chart',chartType:'bar',chartData:{labels:['Execution speed','Emotional control','Consistency','Backtesting','Multi-asset scan','24/5 operation'],datasets:[{label:'Algorithmic',data:[98,100,95,100,95,100],backgroundColor:'#ffe144',borderWidth:0},{label:'Manual',data:[30,40,60,15,10,20],backgroundColor:'rgba(255,255,255,.15)',borderWidth:0}]},chartOptions:{scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'}}}}},
+    {type:'keypoints',title:'The 5-Layer Algorithm Architecture',items:[
+      {icon:'📡',text:'<strong>Layer 1 — Data Ingestion:</strong> Real-time price feeds, economic calendar APIs, news sentiment. OANDA, MT4/5, or CCXT for crypto. Clean data is 80% of the work — garbage in, garbage out.'},
+      {icon:'📊',text:'<strong>Layer 2 — Signal Generation:</strong> Your SMC logic in code. Detect liquidity sweeps (price exceeds swing high/low then closes back), MSS (LTF breaks opposite structure), FVG (candle gap), kill zone filter (session hours). This is your edge, systematized.'},
+      {icon:'🛡️',text:'<strong>Layer 3 — Risk Filter:</strong> Position sizing calculation, maximum drawdown check (stop trading if -5% on day), daily loss limit, news blackout (no trades within 30min of high-impact data), correlation filter (don\'t stack USD direction bets).'},
+      {icon:'⚡',text:'<strong>Layer 4 — Execution Engine:</strong> Broker API (OANDA REST API, MT4 Python bridge). Handles order placement, partial fills, slippage, and retry logic. Sets stop loss and take profit at entry time.'},
+      {icon:'📈',text:'<strong>Layer 5 — Analytics:</strong> Tracks every trade. Calculates live Sharpe ratio, max drawdown, win rate, expectancy, profit factor. Dashboard shows real-time performance. Alerts if system drifts from backtest behavior.'},
+    ]},
+    {type:'formula',label:'Key Algorithm Performance Metrics',text:'Sharpe Ratio = (Strategy Return − Risk-Free Rate) ÷ Strategy Volatility\n  > 1.0 = acceptable  > 1.5 = good  > 2.0 = excellent\n\nSortino Ratio = (Return − Risk-Free Rate) ÷ Downside Deviation\n  (Better than Sharpe — only penalizes downside volatility)\n\nMax Drawdown = (Peak Value − Trough Value) ÷ Peak Value × 100\n  Professional target: keep below 15–20%\n\nProfit Factor = Gross Wins ÷ Gross Losses  (target > 1.5)\nCalmar Ratio = Annual Return ÷ Max Drawdown  (target > 1.0)\n\nMinimum sample size for statistical significance:\n  n > 30 trades for basic analysis\n  n > 200 trades for reliable edge confirmation'},
+    {type:'terms',title:'Algorithmic Trading Vocabulary',terms:[{n:'Backtest',d:'Running a strategy on historical data to test performance'},{n:'Forward test',d:'Running the strategy on out-of-sample data (never seen during development)'},{n:'Overfitting',d:'Strategy fits historical data perfectly but fails on new data (curve-fitting)'},{n:'Live paper trading',d:'Running the algorithm with real market data but fake money'},{n:'Slippage',d:'Difference between expected and actual execution price'},{n:'Sharpe ratio',d:'Return per unit of risk — the gold standard for comparing strategies'}]},
+    {type:'example',label:'Your SMC Strategy → Python Pseudocode',text:'<code style="font-size:11px;line-height:1.8;display:block;font-family:Space Mono,monospace">def detect_setup(data, kill_zone=True):\n  in_kz = is_london_or_ny_session()\n  ssl_swept = data.low < swing_low.shift(1) and\n              data.close > swing_low.shift(1)\n  mss = detect_market_structure_shift(data, "bullish")\n  fvg = data.low.shift(-1) > data.high.shift(1)\n  \n  if in_kz and ssl_swept and mss and fvg:\n    size = calculate_position(risk=0.01)\n    place_order("BUY", size=size,\n                stop=swing_low - 2,\n                tp=prev_swing_high)\n</code>'},
+    {type:'practice',label:'Your Practice Tasks',items:['Code your SMC checklist as a Python function that returns True/False for each condition. Even pseudocode counts.','Backtest a simple rule: "Buy gold if price is below 20-day MA and in London kill zone. Exit at 1.5R." Calculate Sharpe ratio from results.','What is your current strategy\'s profit factor from your trading journal? (Total wins Rs. ÷ Total losses Rs.)']}
+  ]
+},
+15:{
+  phase:'Phase 06 · Elite Level',color:'var(--p6)',
+  title:'Capital Allocation — The Highest Skill in Finance',
+  subtitle:'Not what to buy. But why, how much, when, and for how long — this is the meta-skill that compounds faster than any single investment.',
+  sections:[
+    {type:'text',title:'The Meta-Skill Above All Others',content:'Most people think investing is picking good stocks. Capital allocation is the deeper game: deciding where to deploy limited resources — time, money, and attention — to generate the highest risk-adjusted return over the long run. Warren Buffett\'s defining skill isn\'t stock analysis. It\'s knowing when to deploy cash vs sit on it, when to buy all at once vs build over time, when to hold forever vs sell. Those meta-decisions compound faster than any individual investment choice.'},
+    {type:'chart',title:'Capital Allocation Priority Waterfall',chartId:'capital-chart',chartType:'bar',chartData:{labels:['Reinvest (high ROIC)','Strategic acquisition','Return to shareholders','Hold cash (optionality)'],datasets:[{label:'Priority Score (1=highest)',data:[100,65,45,30],backgroundColor:['#ffe144','#00f5d4','#ff6b35','#888'],borderWidth:0}]},chartOptions:{indexAxis:'y',scales:{x:{min:0,max:110}}}},
+    {type:'keypoints',title:'The Capital Allocation Framework',items:[
+      {icon:'1️⃣',text:'<strong>Reinvest in high-ROIC operations first.</strong> If your web agency earns 40% ROE on every reinvested rupee, that beats almost any market investment. Bishal Trades: investing in better design tools, hiring a junior, running targeted ads — if each produces >15% return, prioritize this over market investing.'},
+      {icon:'2️⃣',text:'<strong>Strategic acquisitions (only when internal reinvestment is exhausted).</strong> Buy businesses or capabilities cheaper to acquire than build. For you: could you acquire a smaller web agency in Kathmandu at 3× earnings, integrate their clients, and unlock synergies? This is private equity thinking applied to small business.'},
+      {icon:'3️⃣',text:'<strong>Return capital when you can\'t find good investments.</strong> Companies return cash via dividends or buybacks. For you: if business cash piles up and you can\'t find >15% return opportunities, invest in markets (your funded trading account, NEPSE quality stocks at value). Don\'t hoard idle cash.'},
+      {icon:'4️⃣',text:'<strong>Hold cash for optionality.</strong> Buffett held $150B+ in cash in 2024. Not because he couldn\'t invest — but because he was waiting for a crisis to create asymmetric opportunities. In 2008, he deployed $15B in 3 weeks at panic prices. Holding powder is a strategy, not laziness.'},
+    ]},
+    {type:'formula',label:'The Opportunity Cost Framework',text:'Every deployment is a rejection of all alternatives.\n\nFor every Rs.100,000 deployed:\n  Option A: NEPSE stock at 12% expected return\n  Option B: Gold trading account at 20% expected return\n  Option C: Web agency reinvestment at 40% expected return\n  Option D: Fixed deposit at 7% (risk-free)\n\nOpportunity cost of choosing A = 40% − 12% = 28% per year foregone\n\nThe Elite Test:\n  "Is this the BEST use of this capital right now?\n   Not \'is this good?\' but \'is this the best available option?\'"'},
+    {type:'example',label:'Bishal\'s Capital Allocation Blueprint',text:'Priority 1: XAU/USD funded account (your highest-skilled capital, >20% target return) → allocate time, attention, and improvement budget here first.\n<br><br>Priority 2: Bishal Trades web agency reinvestment (Rs.5K CAC → Rs.90K LTV = infinite theoretical ROE) → grow the client base, hire systematically.\n<br><br>Priority 3: NEPSE quality stocks during bear markets (when P/E is below historical average → buying margin of safety).\n<br><br>Priority 4: Dubai cash fund (conservative, capital preservation mode — no deployment until you\'re there and established).'},
+    {type:'practice',label:'Your Practice Tasks',items:['List every rupee you control right now. Categorize each into the 4-tier waterfall. Is the current allocation optimal?','Calculate: If you reinvest Rs.50,000 in getting 3 new web clients (returning Rs.90K each over 3 years), what is the annualized ROI?','What is ONE thing you could do in the next 30 days that has the highest expected return on your time + money combined?']}
+  ]
+},
+16:{
+  phase:'Phase 06 · Elite Level',color:'var(--p6)',
+  title:'How Big Firms Operate — Hedge Funds & Private Equity',
+  subtitle:'The apex predators of global capital markets. Understanding how they operate gives you the framework for your own future fund.',
+  sections:[
+    {type:'text',title:'The World of Institutional Money',content:'Hedge funds and private equity firms manage the majority of the world\'s sophisticated capital. They\'re not just bigger traders — they operate under completely different incentive structures, time horizons, and information networks. Understanding their mechanics reveals WHY markets move the way they do, and gives you the framework for your eventual goal: managing external capital as Bishal Trades grows.'},
+    {type:'chart',title:'Hedge Fund Strategies — Assets Under Management (Approximate)',chartId:'hf-chart',chartType:'doughnut',chartData:{labels:['Long/Short Equity','Global Macro','Quantitative/Systematic','Multi-Strategy','Event-Driven','Credit/Fixed Income'],datasets:[{data:[26,18,22,16,11,7],backgroundColor:['#ffe144','#00f5d4','#ff6b35','#b14aed','#ff3d78','#7fff6e'],borderColor:'rgba(0,0,0,0)'}]}},
+    {type:'keypoints',title:'The Four Major Hedge Fund Strategies',items:[
+      {icon:'📊',text:'<strong>Global Macro (most relevant to you):</strong> Directional bets on currencies, rates, commodities, and indices based on macroeconomic analysis. George Soros broke the Bank of England in 1992 with a $10B bet against the pound. Ray Dalio\'s Bridgewater runs $150B+ this way. They use the same macro framework you\'re learning — but with billion-dollar position sizes.'},
+      {icon:'🤖',text:'<strong>Quantitative/Systematic:</strong> Renaissance Technologies\' Medallion Fund returned 66%/year before fees for 30+ years. They hire mathematicians and physicists — never traditional traders. Pure pattern recognition and statistical arbitrage at machine speed. Your algo trading journey points toward this.'},
+      {icon:'⚖️',text:'<strong>Long/Short Equity:</strong> Buy undervalued stocks (long), simultaneously short overvalued ones. The "hedge" in hedge fund originally referred to this. Bill Ackman, David Einhorn. Net exposure to market can be reduced to near-zero while generating returns from the spread between good and bad companies.'},
+      {icon:'🎯',text:'<strong>Event-Driven:</strong> Trading around corporate events — mergers, bankruptcies, earnings surprises, spin-offs. Merger arbitrage: buy target stock after deal announced at $48, collect $50 at deal close. Edge is speed of research and ability to assess deal break risk.'},
+    ]},
+    {type:'formula',label:'Hedge Fund Mathematics — The 2 and 20 Model',text:'Fee Structure: 2% management fee + 20% performance fee\n\nExample — $1B fund with 15% return ($150M gross profit):\n  Management fee = $1B × 2% = $20M (regardless of performance)\n  Performance fee = $150M × 20% = $30M\n  Total fund manager earnings = $50M/year\n\nPrivate Equity LBO Math:\nAcquire company for Rs.1,000M (30% equity = Rs.300M + 70% debt = Rs.700M)\nGrow EBITDA 1.5× over 5 years → sells at same 10× multiple = Rs.1,500M\nPay off debt: Rs.1,500M − Rs.700M = Rs.800M to equity holders\nReturn: Rs.300M → Rs.800M = 2.7× MOIC in 5 years = 22% IRR\n\nKey Metrics: IRR, MOIC, Sharpe, Alpha, Max Drawdown'},
+    {type:'terms',title:'Institutional Finance Vocabulary',terms:[{n:'GP (General Partner)',d:'The fund manager who makes all investment decisions'},{n:'LP (Limited Partner)',d:'The investor providing capital to the fund'},{n:'Alpha',d:'Return above what the market would have given — pure skill'},{n:'Beta',d:'Correlation to market — 0 = market-neutral, 1 = fully market-exposed'},{n:'MOIC',d:'Multiple on Invested Capital — total $ returned ÷ $ invested'},{n:'IRR',d:'Internal Rate of Return — annualized return accounting for timing of cash flows'},{n:'LBO',d:'Leveraged Buyout — acquiring company using majority debt financing'},{n:'Hurdle rate',d:'Minimum return threshold before performance fees kick in'}]},
+    {type:'example',label:'Your Path to Fund Management',text:'Stage 1 (Now): Bishal Trades funded account at The 5%ers. This IS your first fund. LPs = The 5%ers. You = GP. Their capital at risk = your trading capital. Performance = your P&L. The discipline you build here is identical to running a hedge fund, just at micro scale.\n<br><br>Stage 2 (2–3 years): 12+ month live track record with Sharpe > 1.5, max DD < 15%. Use this to pitch family offices and HNI investors for $50K–$500K managed accounts.\n<br><br>Stage 3 (5+ years): Formalize as a regulated fund if AUM justifies it. The journey from Kathmandu to Dubai to fund management is a 5-year plan, not a dream.'},
+    {type:'practice',label:'Your Practice Tasks',items:['If you run a $100,000 account and earn 24% this year with 12% volatility, calculate your Sharpe ratio (assume 5% risk-free rate)','What is the difference between alpha and beta? If gold returned 18% and the market returned 12%, and your gold strategy returned 25%, calculate your approximate alpha.','Design a simple "mini-hedge fund" structure for Bishal Trades: who are your LPs, what is your fee structure, what is your strategy mandate?']}
+  ]
+},
+17:{
+  phase:'Phase 06 · Elite Level',color:'var(--p6)',
+  title:'Global Money Flow — The Invisible Hand That Moves All Markets',
+  subtitle:'The final synthesis. Everything in this course converges here. Global money flow is the ocean in which all markets swim.',
+  sections:[
+    {type:'text',title:'The $8 Trillion Daily River',content:'Every single day, approximately $8 trillion in capital moves across borders, asset classes, and instruments. Most of it is institutional — sovereign wealth funds, central banks, pension funds, hedge funds, banks. The direction of this flow determines which currencies strengthen, which stock markets outperform, whether gold rises or falls, and whether emerging markets like Nepal attract or repel capital. Retail traders fight against this current. Elite traders read the current and swim with it.'},
+    {type:'chart',title:'Global Capital Flow Map — Where $8T Goes Daily',chartId:'flow-chart',chartType:'doughnut',chartData:{labels:['FX Spot & Forwards','FX Swaps','Interest Rate Derivatives','Equity Markets','Bond Markets','Commodities/Gold','Other'],datasets:[{data:[32,25,18,12,8,3,2],backgroundColor:['#ffe144','#00f5d4','#ff6b35','#b14aed','#ff3d78','#7fff6e','#888'],borderColor:'rgba(0,0,0,0)'}]}},
+    {type:'keypoints',title:'The 5 Critical Global Flow Scenarios',items:[
+      {icon:'🔴',text:'<strong>Fed hikes rates → Risk-off cascade:</strong> USD strengthens → US bonds pay more → EM capital exits → NEPSE falls → NPR weakens → Gold falls initially (dollar effect) then rises later (real yield falls as growth slows). This was 2022 exactly.'},
+      {icon:'💛',text:'<strong>Geopolitical crisis → Flight to safety:</strong> Sell equities globally → buy gold + US Treasuries + CHF + JPY simultaneously → EM stocks crushed. Gold and USD both rise because gold is a safe-haven commodity and USD is the reserve currency. Happened: Russia-Ukraine 2022, Middle East 2023.'},
+      {icon:'🟢',text:'<strong>Fed begins cutting rates → Risk-on cycle:</strong> USD weakens → real rates fall → capital seeks higher returns → emerging markets rally → NEPSE lifts → Gold surges (weakening dollar + falling real yields). This is the gold bull thesis that\'s played out 2023–2025.'},
+      {icon:'🟡',text:'<strong>De-dollarization trend → Structural gold bull:</strong> Central banks globally buying 1,000+ tonnes of gold per year instead of US Treasuries. China, Russia, India, Middle East reducing USD reserve holdings. This creates a structural bid for gold that no paper short-selling can indefinitely suppress over decades.'},
+      {icon:'🔵',text:'<strong>The Petrodollar recycling mechanism:</strong> Oil-exporting nations earn USD → sovereign wealth funds invest those USD into US Treasuries and global stocks → this is why oil price spikes often support USD despite increasing supply of dollars. The Gulf\'s $3 trillion+ in assets keeps the system working.'},
+    ]},
+    {type:'chart',title:'Central Bank Gold Purchases — The Structural Bid',chartId:'gold-buy-chart',chartType:'bar',chartData:{labels:['2015','2016','2017','2018','2019','2020','2021','2022','2023'],datasets:[{label:'Tonnes purchased',data:[566,384,375,656,650,255,463,1082,1037],backgroundColor:function(ctx){return ctx.raw>800?'#ffe144':'rgba(255,225,68,0.45)'},borderWidth:0}]},chartOptions:{scales:{y:{ticks:{callback:v=>v+'T'}}}}},
+    {type:'formula',label:'The 6-Layer Elite Decision Framework',text:'Run every major financial decision through all 6 layers:\n\n1. MACRO PHASE: Recovery / Expansion / Contraction / Crisis?\n   → Which assets outperform in this phase?\n\n2. CAPITAL FLOW: Where is institutional money moving?\n   → DXY direction, EM flows, central bank reserves\n\n3. FUNDAMENTAL VALUE: Is this asset cheap or expensive?\n   → DCF, P/E vs history, balance sheet quality\n\n4. TECHNICAL SETUP: Is the entry valid right now?\n   → Liquidity swept? MSS confirmed? FVG present? Kill zone?\n\n5. RISK CALCULATION: What is my exact exposure?\n   → Position size calculated, stop at structure, expectancy checked\n\n6. CAPITAL ALLOCATION: Is this the BEST use of capital?\n   → vs. all other opportunities available to me right now'},
+    {type:'terms',title:'Global Macro Vocabulary',terms:[{n:'DXY',d:'US Dollar Index — weighted basket of major currencies. Inverse to gold.'},{n:'SWIFT',d:'Global bank messaging system — cutting Russia off showed its power'},{n:'Petrodollar',d:'System where oil is priced and traded in USD globally'},{n:'Sovereign wealth fund',d:'State-owned investment fund (e.g., Norway\'s $1.8T GPFG, UAE\'s ADIA)'},{n:'Carry trade',d:'Borrow in low-rate currency, invest in high-rate currency — risky in crises'},{n:'Currency war',d:'Countries deliberately weakening their currencies for export competitiveness'}]},
+    {type:'example',label:'Connecting Everything — Your XAU/USD Trade Right Now',text:'Step 1 (Macro phase): Fed cutting cycle ongoing (Phase 4 → Phase 1 transition). Gold macro tailwind.\n<br>Step 2 (Flow): Central banks buying gold structurally. DXY in medium-term downtrend. RISK: geopolitical uncertainty provides additional bid.\n<br>Step 3 (Fundamental): Gold has no yield to discount → real rate environment determines fair value. With real rates near 1.5% and falling, gold is not expensive.\n<br>Step 4 (Technical): Wait for liquidity sweep below session low in London kill zone. Enter on MSS + FVG retest.\n<br>Step 5 (Risk): 1% account risk. Stop below sweep low. TP1 at previous session high (BSL).\n<br>Step 6 (Allocation): Trading is highest-returning use of skill capital → confirms the trade.'},
+    {type:'practice',label:'Your Practice Tasks — The Final Test',items:['Trace the full chain: "The US economy adds 250,000 jobs (NFP beats by 80K)." → Walk through every asset class reaction in order.','What is the structural 5-year gold bull case? List the 3 most important macro drivers and why they\'re not priced in yet.','Apply the 6-layer framework to ONE trade from this week. Did you actually check all 6 layers? What would have changed if you had?']}
+  ]
+}
+};
+
+/* ═══════ MODAL RENDERING ═══════ */
+const overlay=document.getElementById('modal-overlay');
+const modal=document.getElementById('modal');
+const modalClose=document.getElementById('modal-close');
+let activeCharts={};
+
+function openModal(lessonNum){
+  const d=LESSONS[lessonNum];if(!d)return;
+  document.getElementById('modal-phase-tag').textContent=d.phase;
+  document.getElementById('modal-phase-tag').style.color=d.color;
+  document.getElementById('modal-title').textContent=d.title;
+  document.getElementById('modal-subtitle').textContent=d.subtitle;
+  document.getElementById('modal-header').style.borderLeft=`4px solid ${d.color}`;
+  const body=document.getElementById('modal-body');
+  body.innerHTML='';
+  // Destroy old charts
+  Object.values(activeCharts).forEach(c=>{try{c.destroy()}catch(e){}});
+  activeCharts={};
+  d.sections.forEach(sec=>{
+    const div=document.createElement('div');div.className='modal-section';
+    if(sec.type==='text'){
+      div.innerHTML=`<div class="modal-section-title">${sec.title}</div><p class="modal-text">${sec.content}</p>`;
+    } else if(sec.type==='keypoints'){
+      div.innerHTML=`<div class="modal-section-title">${sec.title}</div><div class="key-points">${sec.items.map(i=>`<div class="kp"><div class="kp-icon">${i.icon}</div><div class="kp-text">${i.text}</div></div>`).join('')}</div>`;
+    } else if(sec.type==='formula'){
+      div.innerHTML=`<div class="formula-box"><span class="fl">${sec.label}</span>${sec.text.replace(/\n/g,'<br>')}</div>`;
+    } else if(sec.type==='terms'){
+      div.innerHTML=`<div class="modal-section-title">${sec.title}</div><div class="terms-grid">${sec.terms.map(t=>`<div class="term-card"><div class="term-name">${t.n}</div><div class="term-def">${t.d}</div></div>`).join('')}</div>`;
+    } else if(sec.type==='example'){
+      div.innerHTML=`<div class="example-card"><div class="ex-label">${sec.label}</div><div class="ex-text">${sec.text}</div></div>`;
+    } else if(sec.type==='practice'){
+      div.innerHTML=`<div class="practice-task"><div class="pt-label">${sec.label}</div><ol>${sec.items.map(i=>`<li>${i}</li>`).join('')}</ol></div>`;
+    } else if(sec.type==='chart'){
+      div.innerHTML=`<div class="chart-wrap"><div class="chart-title">${sec.title}</div><div class="chart-canvas-wrap"><canvas id="${sec.chartId}"></canvas></div></div>`;
+    }
+    body.appendChild(div);
+  });
+  overlay.classList.add('open');
+  document.body.style.overflow='hidden';
+  // Render charts after DOM is ready
+  setTimeout(()=>{
+    d.sections.filter(s=>s.type==='chart').forEach(sec=>{
+      const canvas=document.getElementById(sec.chartId);
+      if(!canvas)return;
+      const opts=sec.chartOptions||{};
+      const cfg={type:sec.chartType,data:sec.chartData,options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:sec.chartType==='doughnut',labels:{color:'#888780',font:{size:11},boxWidth:10}},tooltip:{enabled:true}},scales:{},... opts}};
+      if(sec.chartType!=='doughnut'){cfg.options.scales={x:{ticks:{color:'#888780',font:{size:10}},grid:{color:'rgba(136,135,128,.08)'}},y:{ticks:{color:'#888780',font:{size:10}},grid:{color:'rgba(136,135,128,.08)'},...(opts.scales?.y||{})}}}
+      activeCharts[sec.chartId]=new Chart(canvas,cfg);
+    });
+  },100);
+}
+
+function closeModal(){
+  overlay.classList.remove('open');
+  document.body.style.overflow='';
+  Object.values(activeCharts).forEach(c=>{try{c.destroy()}catch(e){}});
+  activeCharts={};
+}
+
+modalClose.addEventListener('click',closeModal);
+overlay.addEventListener('click',e=>{if(e.target===overlay)closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+document.querySelectorAll('.lcard[data-lesson]').forEach(card=>{
+  card.addEventListener('click',()=>openModal(+card.getAttribute('data-lesson')));
+});
+
+/* ═══════ CHATBOT ═══════ */
+const cbBtn=document.getElementById('chatbot-btn');
+const cbPanel=document.getElementById('chatbot-panel');
+const cbMessages=document.getElementById('cb-messages');
+const cbInput=document.getElementById('cb-input');
+const cbSend=document.getElementById('cb-send');
+let cbOpen=false;
+let chatHistory=[];
+
+function toggleChat(){
+  cbOpen=!cbOpen;
+  cbBtn.classList.toggle('open',cbOpen);
+  cbPanel.classList.toggle('open',cbOpen);
+  if(cbOpen)setTimeout(()=>cbInput.focus(),300);
+}
+cbBtn.addEventListener('click',toggleChat);
+
+document.querySelectorAll('.cb-sug').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const q=btn.getAttribute('data-q');
+    cbInput.value=q;
+    sendMessage();
+    document.getElementById('cb-suggestions').style.display='none';
+  });
+});
+
+function addMessage(role,text,isTyping=false){
+  const div=document.createElement('div');
+  div.className=`cb-msg ${role}`;
+  const now=new Date();
+  const time=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+  if(isTyping){
+    div.innerHTML=`<div class="cb-typing"><span></span><span></span><span></span></div>`;
+    div.id='typing-indicator';
+  } else {
+    div.innerHTML=`<div class="cb-bubble">${text}</div><div class="cb-msg-time">${time}</div>`;
+  }
+  cbMessages.appendChild(div);
+  cbMessages.scrollTop=cbMessages.scrollHeight;
+  return div;
+}
+
+function removeTyping(){
+  const t=document.getElementById('typing-indicator');
+  if(t)t.remove();
+}
+
+/* ═══ BISHAL MIND — OFFLINE KNOWLEDGE ENGINE ═══ */
+const KB = [
+  // ── FINANCE BASICS ──
+  {k:['what is finance','define finance','finance mean','finance explain'],
+   a:`Finance is the science of <strong>moving money through time and risk to create more value</strong>. Strip everything away — every product ever invented (stocks, bonds, loans, crypto) is just a different version of this. Money flows from people who have it and don't need it now → to people who need it now and will pay back more later. A bank is just a pipe. A stock market is just a marketplace. As a XAU/USD trader, your edge comes from understanding <em>how that river flows</em> before the crowd does.`},
+  {k:['5 actors','five actors','who are the players','who participates in finance'],
+   a:`The <strong>5 key actors</strong> in the global financial system:<br><br>1. <strong>Households</strong> — save, borrow, invest (you depositing in NRB bank)<br>2. <strong>Businesses</strong> — demand capital to grow, supply profits back<br>3. <strong>Government</strong> — tax, spend, issue bonds (Nepal T-Bills)<br>4. <strong>Central Banks</strong> (NRB, Fed) — control the price of money itself<br>5. <strong>Traders & Investors</strong> — move capital toward opportunity<br><br>When the Fed speaks, all 5 react simultaneously. That's why one FOMC decision moves your XAU/USD chart within seconds.`},
+
+  // ── FINANCIAL STATEMENTS ──
+  {k:['income statement','profit loss','p&l','revenue expenses'],
+   a:`The Income Statement answers: <strong>"Did we make money?"</strong><br><br>Formula: <code>Revenue − COGS = Gross Profit − Operating Expenses = Net Profit</code><br><br>For a café: Rs.840K revenue − Rs.294K ingredients = Rs.546K gross profit − Rs.360K (rent + salaries) = <strong>Rs.186K net profit</strong>. Profit Margin = 186/840 = 22.1%. For NEPSE analysis: a bank showing growing revenue but shrinking margins is losing pricing power — a red flag before the market notices.`},
+  {k:['balance sheet','assets liabilities equity','assets equal'],
+   a:`The Balance Sheet is a <strong>snapshot at one moment</strong> showing what a company owns vs owes.<br><br>The golden equation that NEVER breaks: <code>Assets = Liabilities + Owner's Equity</code><br><br>Assets: current (cash, inventory — convertible within 1yr) + non-current (equipment, property). Liabilities: what you owe to lenders. Equity: what's left for owners after all debts. When Nabil Bank shows Rs.140B in assets, Rs.128B are funded by deposits (liabilities) and only Rs.12B by shareholders. That's extreme leverage — and it's normal for banks.`},
+  {k:['cash flow','free cash flow','fcf','operating cash'],
+   a:`The Cash Flow Statement is the <strong>reality check</strong> — it shows actual cash movement, not accounting profits.<br><br>Three buckets: <strong>Operating</strong> (core business cash), <strong>Investing</strong> (capex, acquisitions), <strong>Financing</strong> (loans, equity raises).<br><br>The trap: a company can report Rs.500K profit but if Rs.400K is on credit (not yet collected), it has almost no cash. Netflix in 2020 was profitable on paper but had <em>negative</em> free cash flow because it was spending billions on content. <strong>Free Cash Flow = Operating CF − Capital Expenditures</strong>. Warren Buffett says this single number tells him more than anything else.`},
+
+  // ── TIME VALUE OF MONEY ──
+  {k:['time value','tvm','money today','compound interest','compounding'],
+   a:`The core insight: <strong>Rs.100,000 today &gt; Rs.100,000 one year from now</strong>. Always. Because you can invest it, inflation erodes it, and there's always risk of non-payment.<br><br>Compounding formula: <code>FV = PV × (1 + r)ⁿ</code><br>Rs.100,000 at 10% for 30 years = <strong>Rs.1,744,940</strong>. The Rule of 72: divide 72 by your rate to find years to double. At 10% → doubles every 7.2 years. At Nepal's 8% inflation → purchasing power of idle cash <em>halves</em> in 9 years. Money sitting in a drawer is actively losing value.`},
+  {k:['rule of 72','double money','doubling time'],
+   a:`The <strong>Rule of 72</strong> is your mental math superpower:<br><br>Years to double = <code>72 ÷ interest rate</code><br><br>• NRB savings (6%) → doubles in <strong>12 years</strong><br>• NEPSE average (10%) → doubles in <strong>7.2 years</strong><br>• Active trading (15%) → doubles in <strong>4.8 years</strong><br>• Inflation (8%) → your purchasing power HALVES in 9 years<br><br>This also means: starting at 22 vs 32 can mean the difference of millions at retirement — because that extra decade creates 1 more doubling cycle.`},
+  {k:['present value','pv formula','discounting','discount rate'],
+   a:`<strong>Discounting</strong> is running the clock backwards — asking "what is a future amount worth TODAY?"<br><br>Formula: <code>PV = FV ÷ (1 + r)ⁿ</code><br><br>If someone promises Rs.500,000 in 5 years and you can earn 10% elsewhere: PV = 500,000 ÷ (1.10)⁵ = <strong>Rs.310,461</strong>. Pay anything above that and you've made a bad deal. This is how stock prices work: a stock is just the present value of all future dividends and earnings discounted back to today. When rates rise → discount rate rises → PV falls → stock prices fall. This is the mathematical reason for the 2022 crash.`},
+
+  // ── VALUATION ──
+  {k:['pe ratio','price earnings','p/e','valuation ratio'],
+   a:`The <strong>P/E Ratio</strong> = Stock Price ÷ Earnings Per Share. It tells you how many years of current earnings you're paying for.<br><br>Benchmarks: Under 10x = deep value. 10–20x = fair. 20–40x = growth premium. 40x+ = danger zone.<br><br>Nepal example: If Nabil Bank earns Rs.40/share and trades at Rs.600 → P/E = 15x. Historical banking P/E in Nepal = 12–18x → fairly valued. But compare to industry peers AND historical P/E. A P/E of 8x can be a value trap (dying business) or a screaming buy (temporary earnings dip). Always ask WHY it's at that level.`},
+  {k:['dcf','discounted cash flow','intrinsic value','valuation method'],
+   a:`DCF (Discounted Cash Flow) is the <strong>gold standard of valuation</strong> — it answers "what is this business actually worth?"<br><br>Concept: A company is worth the sum of all future cash flows it will ever generate, discounted back to today.<br><br><code>Value = CF₁/(1+r) + CF₂/(1+r)² + ... + Terminal Value/(1+r)ⁿ</code><br><br>The critical insight: raise the discount rate by 5% and the intrinsic value can fall 30–40%. This is <em>exactly</em> why growth stocks crashed 60–80% in 2022 when the Fed raised rates. Same businesses, same earnings — just a higher discount rate.`},
+  {k:['margin of safety','intrinsic value','buy below','undervalued'],
+   a:`<strong>Margin of safety</strong> (Buffett's core principle): only buy when Market Price is <em>significantly below</em> Intrinsic Value.<br><br>If your DCF shows intrinsic value of Rs.800 and the stock trades at Rs.600 — you have a 25% margin of safety. If it's wrong by 10%, you're still protected. If it's right, you profit 33%+.<br><br>For gold trading: you use the same concept every time you wait for a liquidity sweep before entering. You're waiting for price to offer you a "discount" vs where it's headed — that's the trader's version of margin of safety.`},
+
+  // ── STOCK MARKETS ──
+  {k:['nepse','nepal stock','stock market nepal','nepse index'],
+   a:`NEPSE is Nepal's stock exchange — with important characteristics you must know:<br><br>• Market cap: ~$15B (tiny vs NYSE's $25 trillion)<br>• <strong>80% retail investors</strong> (NYSE is 70% institutional) — this makes NEPSE more emotional and more manipulable<br>• Dominant sector: Banking (60%+) — so NEPSE basically IS Nabil, NIC, Himalayan Bank<br>• Trading: Sunday–Thursday, 11am–3pm<br>• Settlement: T+3 (slower than US T+2)<br><br>The 2021 peak of 3,198 followed by 65% crash to ~1,150 was textbook distribution phase. The public bought at the top, smart money sold.`},
+  {k:['bull market','bear market','market cycle','accumulation distribution'],
+   a:`Markets move in <strong>4 repeating phases</strong>:<br><br>1. <strong>Accumulation</strong> — Bottomed. Smart money buys quietly. Public unaware. Low volume.<br>2. <strong>Bull (Mark-up)</strong> — Prices rise. Public notices. FOMO. Your taxi driver asks for tips.<br>3. <strong>Distribution</strong> — Smart money sells to the excited public. Volume high, price stalling.<br>4. <strong>Bear (Mark-down)</strong> — Panic. Forced sellers. Capitulation.<br><br>NEPSE 2019–2021 was a perfect bull run. 2021–2023 was a perfect bear. The people who understood this cycle either sold at the top or didn't buy there. Knowing the cycle is worth more than any indicator.`},
+
+  // ── FOREX & GOLD ──
+  {k:['forex','foreign exchange','currency market','fx market'],
+   a:`Forex is the <strong>largest market on earth</strong> — $7.5 trillion traded daily (vs NYSE's ~$20B).<br><br>The hierarchy matters for SMC:<br>1. Tier 1 — Interbank (JPMorgan, Goldman) — <strong>sets real prices</strong><br>2. Tier 2 — Hedge funds, central banks — moves markets<br>3. Tier 3 — Retail brokers (OANDA, IC Markets) — aggregates retail<br>4. Tier 4 — <strong>You (currently)</strong><br><br>Your SMC edge: Tier 1 banks can't fill billion-dollar orders without moving price against themselves. So they push price into retail stop clusters (BSL/SSL), collect that liquidity, then reverse. Your job: identify these pools and enter in the direction of the institutional move.`},
+  {k:['xau usd','gold price','gold trading','gold market','xauusd'],
+   a:`XAU/USD is driven by <strong>4 macro forces</strong>:<br><br>1. <strong>DXY (Dollar Index)</strong> — INVERSE. Dollar up → Gold down. Always watch DXY first.<br>2. <strong>US Real Yields</strong> — INVERSE. Real rates up → Gold down (gold earns no yield, loses appeal)<br>3. <strong>Inflation</strong> — POSITIVE. Higher inflation → Gold surges (protects purchasing power)<br>4. <strong>Risk Sentiment</strong> — Crisis/Fear → Gold surges (safe haven)<br><br>Before every XAU/USD trade: check DXY direction, 10yr TIPS yield, and whether risk is on or off. These give you the macro bias. Your SMC setup gives the entry. Combined = elite trades.`},
+  {k:['smc','smart money concepts','ict','liquidity sweep','bsl ssl','fvg','fair value gap','mss','market structure'],
+   a:`SMC/ICT is built on one truth: <strong>big banks manufacture liquidity</strong> before making their real move.<br><br>The full setup chain:<br>1. <strong>Top-down analysis</strong> — Weekly/Daily shows where price wants to go (DOL)<br>2. <strong>Kill zone</strong> — London open (1:45pm NPT) or NY-London overlap (6:45–9:45pm NPT)<br>3. <strong>Liquidity sweep</strong> — Price takes out swing high/low (grabs stop losses)<br>4. <strong>Displacement</strong> — Strong rejection candle shows institutional intent<br>5. <strong>MSS on LTF</strong> — 5-min confirms new structure direction<br>6. <strong>FVG retest</strong> — Enter in the imbalance. Stop below sweep. Target: opposite liquidity pool.`},
+  {k:['kill zone','london session','new york session','trading session','best time to trade'],
+   a:`For XAU/USD from Nepal (NPT = UTC+5:45):<br><br>• <strong>London Open</strong>: 1:45 PM – 4:45 PM NPT — highest probability setups, major moves initiated<br>• <strong>NY-London Overlap</strong>: 6:45 PM – 9:45 PM NPT — <strong>HIGHEST VOLUME</strong>, most reliable sweeps and expansions<br>• Tokyo session: 5:15 AM – 2:00 PM NPT — lower volume, range-bound<br><br>The overlap (6:45–9:45pm your time) is your prime window. This is when both London and New York institutional desks are active simultaneously. Most of your A+ setups will form here.`},
+  {k:['pip','lot size','leverage','position sizing forex'],
+   a:`Essential forex sizing concepts:<br><br>• <strong>Pip</strong>: Smallest price move. For XAU/USD = $0.10 per oz.<br>• <strong>Lot sizes</strong>: Standard (100 oz), Mini (10 oz), Micro (1 oz)<br>• <strong>Leverage</strong>: 1:100 means $1,000 controls $100,000. Amplifies both wins and losses.<br><br>Position size formula: <code>Size (oz) = Dollar Risk ÷ Stop Loss ($)</code><br>Example: Account $5,000 × 1% risk = $50 risk. Stop = $20/oz. Position = 50÷20 = <strong>2.5 oz</strong> (= 0.025 standard lots)<br><br>Never ever size by "feel." Always by math.`},
+
+  // ── BONDS & INTEREST RATES ──
+  {k:['bond','bonds','fixed income','coupon','yield','treasury'],
+   a:`A bond is a <strong>loan you make to a government or company</strong>. They pay you fixed interest (coupon) and return your principal at maturity.<br><br>The most important relationship in finance: <strong>Bond Price ↑ → Yield ↓. Always inverse.</strong><br><br>Why? You buy Rs.100,000 bond at 7% yield. Rates rise to 9%. New bonds pay 9% → your old bond looks terrible → price falls to ~Rs.80,000 → yield = 7,000/80,000 = 8.75%. Price fell, yield rose.<br><br>The US 10-year Treasury yield is the single number that every asset class on earth is priced against.`},
+  {k:['inverted yield curve','recession signal','yield curve','2s10s'],
+   a:`An <strong>inverted yield curve</strong> = short-term rates exceed long-term rates. This has predicted EVERY US recession since 1955. Zero false signals.<br><br>Why? Banks borrow short-term and lend long-term. When short > long, lending is unprofitable → banks stop lending → credit dries up → businesses can't expand → recession.<br><br>For gold traders: inversion → recession ahead → Fed will eventually cut → real yields fall → gold surges. The 2022–2023 inversion (deepest since 1981) set up the gold rally to $2,700+ in 2024–2025. You were trading it. Now you know why.`},
+  {k:['interest rate','rate hike','rate cut','fed hike','policy rate'],
+   a:`Interest rates are the <strong>price of money</strong> — and when that price changes, every asset on earth reprices.<br><br><strong>Rate HIKE effects</strong>:<br>• USD strengthens (capital flows to US for yield)<br>• Bond prices fall (yields rise)<br>• Gold falls initially (higher real rates)<br>• EM stocks/currencies crash (capital exits)<br>• Growth stocks crushed (higher discount rate)<br><br><strong>Rate CUT effects</strong>: Everything reverses. Gold surges. EM rallies. Growth stocks recover. USD weakens.<br><br>Use the interactive rate slider on Lesson 7 to practice this. Burn it into your memory.`},
+
+  // ── MACRO ──
+  {k:['gdp','gross domestic product','economic growth','gdp formula'],
+   a:`GDP = <strong>C + I + G + (X−M)</strong><br>Consumption + Investment + Government spending + Net Exports<br><br>Nepal's GDP ≈ $45B. US ≈ $28 trillion. That 622× difference is why Fed decisions matter more to your XAU/USD than NRB decisions.<br><br>For markets: GDP growth above trend (~3%) = economy running hot → inflation risk → rate hikes ahead → USD up, gold down short-term. GDP below 0% for 2 quarters = recession → rate cuts ahead → gold up. Watch quarterly GDP releases like news events.`},
+  {k:['inflation','cpi','price rises','consumer price','inflation nepal'],
+   a:`Inflation is the rate prices rise. Target globally = <strong>~2%</strong>. Nepal regularly runs 6–10% because it imports oil (priced in USD) and food.<br><br>The channel: Fed hikes → USD strengthens → oil in USD becomes more expensive → Nepal pays more for imports → NRB must respond → NEPSE affected.<br><br>For gold: <strong>inflation is gold's best friend</strong>. At 7% inflation, Rs.1,000,000 cash loses Rs.70,000 of purchasing power every year. Gold doesn't — it has 5,000 years of inflation protection track record. That's why the 2021–2022 inflation surge drove gold to $2,070.`},
+  {k:['central bank','nrb','federal reserve','fed','monetary policy'],
+   a:`Central banks are the <strong>most powerful financial institutions on earth</strong>. They control the price of money (interest rates) and the supply of money (QE/QT).<br><br>4 weapons: (1) Interest rates, (2) QE/QT (bond buying/selling), (3) Reserve requirements, (4) Forward guidance (just their words).<br><br>NRB's policy rate directly controls ALL lending costs in Nepal. The Fed's decisions trickle through: Fed hikes → USD strengthens → NPR weakens → Nepal imports become more expensive → NRB must respond. One decision in Washington affects petrol prices at every pump in Kathmandu.`},
+  {k:['fomc','fed meeting','fed decision','rate announcement','fomc calendar'],
+   a:`FOMC (Federal Open Market Committee) meets <strong>8 times per year</strong> and it's your highest-volatility event as a gold trader.<br><br>What happens: Statement released → markets parse every word → press conference → Powell speaks → markets react violently.<br><br>Critical: Markets move on <strong>SURPRISE vs expectations</strong> — not the actual number. If markets expect 25bps hike and Fed hikes 25bps → almost no reaction. If they hike 50bps → chaos.<br><br>Before every FOMC: check CME FedWatch tool to see what probability market has priced in. The surprise = the move.`},
+  {k:['quantitative easing','qe','money printing','qe qt','quantitative tightening'],
+   a:`<strong>QE (Quantitative Easing)</strong> = central bank buys government bonds → injects money into system → "printing." The Fed went from $4T to $9T balance sheet during COVID QE (2020–2022). This pushed EVERY asset (stocks, gold, real estate, crypto) to bubble levels because cheap money chased returns everywhere.<br><br><strong>QT (Quantitative Tightening)</strong> = selling bonds back → draining liquidity. When QT started in 2022 alongside rate hikes, it was a double punch that crashed growth stocks 60–80%.<br><br>Simple rule: QE → buy risk assets and gold. QT → reduce exposure.`},
+
+  // ── CORPORATE FINANCE ──
+  {k:['debt equity','debt vs equity','borrow vs sell shares','leverage corporate'],
+   a:`The fundamental corporate finance choice:<br><br><strong>Debt (borrowing)</strong>: Cheaper (interest tax-deductible), keep 100% ownership, but fixed obligations — must pay interest regardless of profits. Default kills you.<br><br><strong>Equity (selling shares)</strong>: No repayment ever, shareholders share the pain in bad times, but you give up ownership permanently and it's more expensive (equity investors demand 15–20%+ return).<br><br>WACC formula: <code>(Equity% × Ke) + (Debt% × Kd × (1−Tax))</code><br><br>If ROIC > WACC → value creation. If ROIC < WACC → value destruction, even while reporting "profit."`},
+  {k:['wacc','weighted average cost','cost of capital','roic'],
+   a:`<strong>WACC</strong> is the minimum return a company must earn to create value for investors.<br><br>Simple example: Company with 60% equity (15% required return) + 40% debt (10% rate, 25% tax):<br>WACC = (0.6 × 15%) + (0.4 × 10% × 0.75) = 9% + 3% = <strong>12% WACC</strong><br><br>If this company earns 8% on its assets → ROIC (8%) < WACC (12%) → <strong>destroying value</strong> despite reporting profits. Amazon Web Services had ROIC of 30%+ vs its WACC of ~10%. That's why Bezos poured capital into it relentlessly.`},
+  {k:['business model','how companies make money','revenue model','subscription marketplace'],
+   a:`The 8 core business models:<br><br>1. <strong>Subscription</strong> — Recurring revenue (Netflix). Key: churn rate.<br>2. <strong>Marketplace</strong> — Connect buyers/sellers, take a % (Amazon, Daraz).<br>3. <strong>Advertising</strong> — Free users, sell attention (Google).<br>4. <strong>Lending/Spread</strong> — Borrow cheap, lend expensive (Nabil Bank, NIM).<br>5. <strong>Product</strong> — Make, sell at markup (FMCG brands).<br>6. <strong>Razor & Blades</strong> — Cheap platform, expensive consumables (HP printers + ink).<br>7. <strong>Franchise</strong> — License brand + system (KFC, McD's).<br>8. <strong>Infrastructure</strong> — Heavy capex, then collect rent (hydropower, telecom).<br><br>Bishal Trades is currently #5 (service/product). Evolution: add #1 (retainer subscriptions).`},
+  {k:['ltv cac','lifetime value','customer acquisition','unit economics'],
+   a:`Unit economics is the <strong>heartbeat check</strong> of any business:<br><br><code>LTV (Lifetime Value) = Monthly revenue × Avg. customer lifespan months</code><br><code>CAC (Customer Acquisition Cost) = Sales & marketing spend ÷ new customers</code><br><br>The rule: <strong>LTV:CAC must be ≥ 3:1</strong>. Below that, you lose money at scale.<br><br>Bishal Trades example: CAC = Rs.5,000 (networking, portfolio time). LTV = Rs.90,000 (Rs.30K/yr × 3yr avg). Ratio = <strong>18:1 — exceptional</strong>. You could spend Rs.25K per client and still be at 3.6:1. That means you have room to advertise aggressively.`},
+
+  // ── RISK MANAGEMENT ──
+  {k:['risk management','position size','stop loss','risk per trade','1 percent rule'],
+   a:`Risk management is the <strong>#1 skill separating survivors from statistics</strong>. The brutal math:<br><br>• −10% loss needs +11% gain to recover<br>• −30% loss needs +43% gain<br>• −50% loss needs +100% gain<br>• −75% loss needs +300% gain<br><br>The rule: <strong>never risk more than 1–2% of account per trade.</strong> Position size = Dollar risk ÷ Stop distance. At 1% risk, 10 consecutive losses = 10% drawdown. Painful but survivable. At 5% risk, 10 losses = 50% drawdown = mathematical prison.`},
+  {k:['expectancy','edge','win rate rr','risk reward'],
+   a:`<strong>Expectancy</strong> is the only honest measure of your trading edge:<br><br><code>Expectancy = (Win% × Avg Win) − (Loss% × Avg Loss)</code><br><br>Example A: 45% win rate, 2R avg win: (0.45×2) − (0.55×1) = <strong>+0.35R per trade ✅</strong><br>Example B: 65% win rate, 0.8R avg win: (0.65×0.8) − (0.35×1) = <strong>+0.17R per trade ✅</strong><br>Example C: 65% win rate, 0.6R avg win: (0.65×0.6) − (0.35×1) = <strong>−0.11R per trade ❌ (losing strategy!)</strong><br><br>You don't need to win often — you need positive expectancy. 35% win rate + 3R avg win = +0.4R expectancy = great strategy.`},
+  {k:['drawdown','account drawdown','losing streak','consecutive losses'],
+   a:`Understanding drawdown is survival-critical:<br><br>After any drawdown, you need a proportionally LARGER gain to recover:<br>• −20% → need +25% ✅ manageable<br>• −50% → need +100% ⚠️ devastating<br>• −80% → need +400% ❌ career-ending<br><br>To minimize drawdown: never risk >1% per trade, use the 3% daily loss rule (stop trading if you lose 3% in one day), don't overtrade, avoid revenge trading. A 10-loss streak at 1% risk = 9.5% drawdown. At 5% risk = 40% drawdown. That one decision multiplies the pain by 4×.`},
+  {k:['kelly criterion','kelly','optimal bet size','sizing formula'],
+   a:`The <strong>Kelly Criterion</strong> is the mathematically optimal position sizing formula:<br><br><code>Kelly% = Win Rate − (Loss Rate ÷ Win/Loss Ratio)</code><br><br>Example: 50% win rate, 2:1 RR → Kelly = 0.50 − (0.50÷2) = <strong>25% of account</strong><br><br>Full Kelly is theoretically optimal but practically dangerous (massive variance). Professional traders use <strong>half-Kelly</strong> (12.5%) or <strong>quarter-Kelly</strong> (6.25%). For new traders, stick to 1–2% regardless of Kelly — you don't have a well-estimated edge yet (need 200+ trades).`},
+
+  // ── PROBABILITY ──
+  {k:['probability','probability thinking','statistics trading','gamblers fallacy'],
+   a:`The <strong>professional mindset shift</strong>: Stop predicting, start thinking in probabilities.<br><br>Amateur: "This trade WILL go up."<br>Professional: "This setup has ~60% probability based on my edge. Over 100 occurrences, I expect +0.4R average."<br><br>The Gambler's Fallacy trap: after 5 losses, many traders think "I'm due for a win." Wrong. If your win rate is 45%, trade #6 after 5 losses is still EXACTLY 45%. The market has zero memory of your account balance. Each trade is statistically independent.`},
+  {k:['monte carlo','simulation','variance','streak','lucky unlucky'],
+   a:`Monte Carlo simulation shows the hardest truth about trading: <strong>same strategy, different luck = wildly different outcomes short-term</strong>.<br><br>Run 20 simulations of your strategy for 200 trades. The range between the best and worst path can be 3× apart — all from the same edge, just different sequence of wins and losses.<br><br>The lesson: a 3-month losing streak doesn't mean your strategy is broken — it might just be variance. But only if you've verified positive expectancy on 200+ backtested trades. This is why track record over large sample sizes is the only honest judge of edge.`},
+  {k:['fat tails','black swan','extreme events','tail risk'],
+   a:`<strong>Fat tails</strong> are the most dangerous thing most traders never think about.<br><br>Normal distribution models say a 5-sigma event (like the 2008 crash or 2020 COVID flash crash) should occur once every 25,000 years. They happen every decade.<br><br>Real market returns have "fat tails" — extreme moves happen far more often than models predict. Implications:<br>• Never be 100% confident in a stop placement<br>• Avoid massive position sizes before major events (NFP, CPI, FOMC)<br>• Always ask: "What happens if price gaps past my stop by 10×?"<br>• This is why 1% risk + structural stops is the only safe approach.`},
+
+  // ── ALGO TRADING ──
+  {k:['algorithmic trading','algo trading','trading bot','automate','automation trading'],
+   a:`Algorithmic trading = encoding your rules into code that executes without emotion. Your Pine Script is already Level 2.<br><br><strong>5-layer architecture</strong>:<br>1. Data ingestion (price feeds, economic calendar)<br>2. Signal generation (your SMC rules: sweep + MSS + FVG + kill zone)<br>3. Risk filter (max drawdown check, news blackout, position sizing)<br>4. Execution (OANDA API, MT4 Python bridge)<br>5. Analytics (Sharpe ratio, drawdown, expectancy tracking)<br><br>Your roadmap: Formalize checklist → Python backtest → 500 paper trades → Live micro → Scale. The Dubai goal has a direct path: profitable algorithm running 24/5.`},
+  {k:['sharpe ratio','sortino','calmar','performance metrics','backtest metrics'],
+   a:`Key algorithm performance metrics:<br><br>• <strong>Sharpe Ratio</strong> = (Return − Risk-free rate) ÷ Volatility. Target >1.5. Best hedge funds sustain ~2.0.<br>• <strong>Sortino Ratio</strong> = Same but only penalizes downside volatility. More relevant for trading.<br>• <strong>Max Drawdown</strong>: How far from peak to trough. Professional target: below 15–20%.<br>• <strong>Profit Factor</strong> = Gross wins ÷ Gross losses. Target >1.5.<br>• <strong>Calmar Ratio</strong> = Annual return ÷ Max drawdown. Target >1.0.<br><br>Minimum sample for significance: 200+ trades. Below that, results could be random luck.`},
+  {k:['overfitting','curve fitting','backtest fail','strategy doesnt work'],
+   a:`<strong>Overfitting</strong> is the #1 backtest killer — your strategy works perfectly on historical data but collapses on live markets.<br><br>Signs of overfitting:<br>• You optimized >5 parameters<br>• In-sample Sharpe >3 but out-of-sample <0.5<br>• Strategy has no logical market rationale — just pattern matching<br>• Only works on specific date ranges<br><br>The cure: (1) Split data — train on 2018–2022, test on 2023+ (never touch test data until done). (2) Keep rules simple and logic-based ("buy after liquidity sweep + MSS" makes market sense). (3) Ask: "Why does this work?" If the answer is just "because it did," it's curve-fitting.`},
+
+  // ── CAPITAL ALLOCATION ──
+  {k:['capital allocation','allocate capital','best investment','opportunity cost'],
+   a:`Capital allocation is the <strong>meta-skill above all others</strong>. It's not just what to buy — it's why, how much, when, and for how long.<br><br>Priority waterfall:<br>1. <strong>Reinvest in high-ROIC operations first</strong> — if Bishal Trades gives 40% ROE on reinvestment, that beats most market returns<br>2. <strong>Strategic acquisition</strong> — buy capability cheaper than building it<br>3. <strong>Return to shareholders</strong> — when can't find good investments<br>4. <strong>Hold cash for optionality</strong> — Buffett's $150B waiting for crisis<br><br>The elite question is NEVER "is this good?" It's "is this the BEST use of this capital right now?"  Every rupee in one place = a rupee NOT in something better.`},
+
+  // ── HEDGE FUNDS / PE ──
+  {k:['hedge fund','hedge funds','2 and 20','fund manager','fund management'],
+   a:`Hedge funds are private investment vehicles that aim to generate <strong>absolute returns in any market condition</strong>.<br><br>The famous <strong>"2 and 20"</strong>: 2% annual management fee + 20% of profits above a hurdle rate. On $1B fund making 15% ($150M profit): management = $20M + performance = $30M = <strong>$50M for the manager</strong>. This is why starting a fund is the ultimate business model — if you're right.<br><br>Your funded account IS your first fund. The 5%ers are your LPs. You are the GP. Build a 12+ month track record with Sharpe >1.5 and max DD <15% → that's your pitch to external capital.`},
+  {k:['private equity','lbo','leveraged buyout','pe fund','buyout'],
+   a:`Private equity buys entire private companies, transforms them, and sells at a profit over 3–7 years.<br><br>The LBO math: Buy for Rs.1,000M (30% equity = Rs.300M + 70% debt = Rs.700M). Company grows EBITDA 1.5×. Sell at same 10× multiple = Rs.1,500M. Pay off Rs.700M debt → equity gets Rs.800M. Return: Rs.300M → Rs.800M = <strong>2.7× in 5 years = 22% IRR</strong>.<br><br>The company only grew 1.5×, but the equity returned 2.7×. That's leverage amplification — exactly the same mechanic as your trading account.`},
+  {k:['alpha','beta','alpha generation','market return','benchmark'],
+   a:`<strong>Alpha</strong> = return above what the market would have given you anyway. It's the measure of pure skill.<br><br>If S&P 500 returned 12% and your fund returned 17%, your alpha ≈ 5%. If you achieved that 17% with lower volatility than the market, your alpha quality is exceptional.<br><br><strong>Beta</strong> = correlation to market movements. Beta of 1 = moves exactly with market. Beta of 0 = market-neutral (hedge fund ideal). Beta of 2 = twice as volatile as market.<br><br>Institutional investors pay the "2 and 20" for alpha. If a manager just tracks the market (beta), they should be fired and replaced with an index ETF.`},
+
+  // ── GLOBAL MONEY FLOW ──
+  {k:['global money flow','capital flows','where money moves','international capital'],
+   a:`Every day, <strong>$8 trillion moves across borders and asset classes</strong>. The direction determines everything.<br><br>When the Fed hikes: USD strengthens → US bonds pay more → capital exits emerging markets → currencies weaken → central banks must respond → NEPSE falls → gold falls initially.<br><br>When the Fed cuts: USD weakens → capital flows to higher-returning markets → gold surges (lower real yields + weaker dollar) → EM rallies including NEPSE.<br><br>The edge: recognize these flows BEFORE they become obvious on your chart. The macro environment IS the tide. You want to swim with it, never against it.`},
+  {k:['dedollarization','dollar dominance','reserve currency','brics gold'],
+   a:`The <strong>de-dollarization megatrend</strong> is the most important 10-year macro theme for gold:<br><br>• Central banks bought <strong>1,037 tonnes of gold in 2023</strong> — highest since 1967<br>• China bought gold for 18+ consecutive months through 2024<br>• BRICS nations reducing USD in trade settlement<br>• Russia, India, Gulf states diversifying reserves away from US Treasuries<br><br>These aren't trading positions — they're structural reserve shifts. This creates a permanent institutional bid for gold that paper short-selling can't suppress indefinitely. Every XAU/USD long you place has this macro tailwind behind it over the 5–10 year horizon.`},
+  {k:['dxy','dollar index','dollar strength','usd dollar'],
+   a:`The <strong>DXY (Dollar Index)</strong> is the single most important chart for gold traders — more important than any gold-specific indicator.<br><br>DXY measures USD against a basket: EUR (57.6%), JPY (13.6%), GBP (11.9%), CAD (9.1%), SEK (4.2%), CHF (3.6%).<br><br>The relationship: <strong>DXY and XAU/USD are inversely correlated ~80% of the time</strong>. DXY up → Gold down. DXY down → Gold up. Before every gold trade, check DXY's trend. If DXY is breaking out bullishly, any gold long needs strong confluence to overcome that headwind.`},
+  {k:['macro cycle','economic cycle','recession expansion','where are we'],
+   a:`The <strong>4-phase macro cycle</strong> and how to position:<br><br>1. <strong>Recovery</strong> (rates low, economy healing): Buy gold, cyclical stocks, EM. Sell USD.<br>2. <strong>Expansion</strong> (growth accelerating): Commodities surge, growth stocks peak, gold volatile. Build cash.<br>3. <strong>Contraction</strong> (rates high, growth slowing): USD peaks, short bonds rally. Gold mixed.<br>4. <strong>Crisis/Reset</strong> (recession + pivot): Gold surges on rate cuts, quality stocks at discount. Deploy cash.<br><br>As of 2024–2025, the world was transitioning from Phase 3 → Phase 4. Gold breaking $2,400 → $2,700 → $3,000 was exactly the Phase 4 playbook.`},
+
+  // ── BISHAL-SPECIFIC ──
+  {k:['bishal trades','my business','web agency','web development business'],
+   a:`Your Bishal Trades web agency has <strong>exceptional unit economics</strong>:<br><br>• CAC: ~Rs.5,000 (networking, portfolio) → LTV: ~Rs.90,000 (Rs.30K/yr × 3yr) → Ratio: 18:1<br>• Current model: Service/product (high margin, low scale)<br><br>Evolution path:<br>1. <strong>Productize</strong>: Fixed packages at Rs.25K/50K/100K — no custom quoting<br>2. <strong>Retainerize</strong>: Rs.8,000/mo maintenance = recurring revenue stream<br>3. <strong>Hire</strong>: 1 designer at Rs.18K/mo handles Rs.60K/mo work = 3.3× leverage<br>4. <strong>Inbound</strong>: Portfolio + content ranks on Google → CAC falls to near zero<br><br>The Dubai plan: funded trading income + web agency retainers = location-independent cash flow.`},
+  {k:['dubai','relocate dubai','dubai plan','trade from dubai'],
+   a:`Your Dubai plan is financially sound — here's the framework:<br><br><strong>Income requirements</strong>: Dubai has no income tax. Cost of living (Downtown): ~$3,000–4,000/mo for a decent lifestyle. So target: $5,000+/mo net from combined sources.<br><br><strong>Sources to stack</strong>:<br>1. Funded trading account profits ($200K account × 5%/mo = $10K, keep 80% = $8K)<br>2. Bishal Trades retainers (Rs.40K+ = ~$300/mo minimum, scale up before moving)<br>3. Savings buffer: 6 months expenses minimum before relocating<br><br><strong>Timeline</strong>: Pass funded eval → 3 months consistent profits → build retainer base → Dubai move. That's 9–18 months away if you execute.`},
+  {k:['funded account','prop firm','5ers','ftmo','pass challenge','prop trading'],
+   a:`Your funded account is <strong>your first hedge fund</strong> — treat it exactly like that.<br><br>The 5%ers' rules mirror institutional fund management:<br>• Max drawdown limit = your fund's risk parameters<br>• Consistency = your Sharpe ratio requirement<br>• Daily loss limit = your 3% rule<br><br>To pass the evaluation: Use 0.5–1% risk per trade (not 2%). Target 1–2 trades per day maximum (quality over quantity). No trading through major news (CPI, NFP, FOMC). Show consistency over 30+ trading days — not explosive returns.<br><br>Once funded: your $200K account at 5% monthly (realistically 2–3%) = $4,000–$10,000 per month, you keep 80%.`},
+  {k:['nepse invest','buy nepse','nepse stocks','which nepse stock'],
+   a:`For NEPSE investing, apply the full valuation framework:<br><br><strong>Screening</strong>: P/E below 10-year average, ROE >15%, NIM improving (for banks), low NPL ratio.<br><br><strong>Best sectors during NRB cutting cycle</strong>: Banking (NIM expands when rates normalize), Hydropower (infrastructure with guaranteed offtake), Development banks (undervalued vs commercial banks).<br><br><strong>Avoid</strong>: Stocks at P/E >25 in Nepal (very few justify this), companies with high NPL, during NRB tightening cycles.<br><br>NEPSE's 80% retail composition means cycles are more extreme → buy deeper in bear market, sell earlier in bull. Your SMC knowledge helps identify distribution on the NEPSE index chart too.`},
+
+  // ── GENERAL ──
+  {k:['how to start trading','start trading','new to trading','beginner trader'],
+   a:`Starting the right way:<br><br>1. <strong>Learn the framework first</strong> — you're already doing this with this course ✅<br>2. <strong>Demo trade 3 months</strong> — no real money until you have positive expectancy backtested<br>3. <strong>Journal every trade</strong> — entry reason, setup type, outcome. Build a data set.<br>4. <strong>Start micro</strong> — $500–$1,000 real account, 0.01 lots. Learn how emotions change with real money.<br>5. <strong>Scale only after</strong> 3 months profitable with Sharpe >1.0<br><br>The biggest mistake: skipping steps 1–3 and depositing $5,000 immediately. You'll lose it all and conclude "trading doesn't work."`,},
+  {k:['technical analysis','chart analysis','candlestick','support resistance'],
+   a:`Technical analysis works because it maps <strong>human psychology onto price</strong> — greed, fear, FOMO, and capitulation create recognizable patterns that repeat. But it's more useful when you understand the WHY:<br><br>• Support/resistance = areas where liquidity pools exist (old highs/lows = stop clusters)<br>• Candlestick patterns = snapshots of the battle between buyers and sellers<br>• SMC/ICT takes TA further: instead of trading patterns, you're reading institutional order flow<br><br>The best traders combine: SMC structure (HOW price moves) + macro context (WHY it moves) + risk management (SURVIVE long enough to profit).`},
+  {k:['what should i study','what to learn next','roadmap finance','next step'],
+   a:`Based on the course, your priority learning path:<br><br><strong>Right now (high ROI on your time)</strong>:<br>• Deepen SMC/ICT — master the 3-phase setup (sweep + displacement + entry model)<br>• Learn to read FOMC statements and CPI reports (15min/day, massive edge)<br>• Build your trading journal in Excel (track every trade with expectancy calculation)<br><br><strong>Next 3 months</strong>:<br>• Python basics (for backtesting your strategy)<br>• NEPSE financial statement analysis (practice on 3 banks)<br>• Capital allocation: optimize your money across trading, business, savings<br><br>The compounding of knowledge is as real as the compounding of money.`},
+];
+
+function getBotReply(input){
+  const q=input.toLowerCase().trim();
+  // Direct match
+  for(const entry of KB){
+    for(const kw of entry.k){
+      if(q.includes(kw))return entry.a;
+    }
+  }
+  // Fuzzy — single word overlap
+  const words=q.split(/\s+/).filter(w=>w.length>3);
+  let best=null,bestScore=0;
+  for(const entry of KB){
+    let score=0;
+    for(const kw of entry.k){
+      for(const w of words){
+        if(kw.includes(w)||w.includes(kw.split(' ')[0]))score++;
+      }
+    }
+    if(score>bestScore){bestScore=score;best=entry;}
+  }
+  if(bestScore>=1&&best)return best.a;
+  // Fallback
+  const fallbacks=[
+    `That's a great question about <strong>${input}</strong>! This is covered in the course lessons — click the relevant lesson card above for a deep explanation with charts and examples. Topics I know deeply: TVM, DCF, P/E valuation, SMC/ICT gold trading, risk management, expectancy, NEPSE, forex structure, bonds, central banks, GDP/inflation, WACC, business models, capital allocation, hedge funds, and global money flow.`,
+    `I can see you're curious about <strong>${input}</strong>. For the most detailed answer, click the lesson card closest to this topic — each one has a full modal with explanations, charts, formulas, and practice tasks. I cover: gold trading mechanics, XAU/USD analysis, risk management formulas, all financial concepts from the 17 lessons, NEPSE investing, and your specific Bishal Trades / Dubai situation.`,
+    `For <strong>${input}</strong> — try rephrasing with specific terms like "compound interest," "WACC," "SMC setup," "Fed rate hike," "position sizing," "expectancy," "NEPSE cycle," etc. I have deep knowledge across all 17 lessons of this course ready to share!`
+  ];
+  return fallbacks[Math.floor(Math.random()*fallbacks.length)];
+}
+
+function sendMessage(){
+  const text=cbInput.value.trim();
+  if(!text)return;
+  cbInput.value='';cbInput.style.height='auto';
+  cbSend.disabled=true;
+  addMessage('user',text);
+  const typingEl=addMessage('ai','',true);
+  // Simulate thinking delay
+  const delay=400+Math.random()*600;
+  setTimeout(()=>{
+    removeTyping();
+    const reply=getBotReply(text);
+    addMessage('ai',reply);
+    cbSend.disabled=false;
+  },delay);
+}
+
+cbSend.addEventListener('click',sendMessage);
+cbInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}});
+cbInput.addEventListener('input',()=>{cbInput.style.height='auto';cbInput.style.height=Math.min(cbInput.scrollHeight,100)+'px'});
+</script>
+</body>
+</html>
